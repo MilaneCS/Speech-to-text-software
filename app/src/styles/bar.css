@@ -1,0 +1,45 @@
+/* ============================================================
+   Voice — Floating bar window styles.
+   The bar window is transparent; only the .floating-bar pill is visible.
+   ============================================================ */
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  overflow: hidden;
+  /* Allow the window to be moved by dragging the bar. */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.bar-body {
+  background: transparent;
+}
+
+#root { display: flex; }
+
+/* The .bar-frame wraps the floating bar and centers it within the
+   transparent window. The window is sized to leave room for the bar's
+   box-shadow glow on all sides. */
+.bar-frame {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 40px;
+}
+
+/* The floating-bar itself is styled by components.css. Render it as a
+   button so it's keyboard-clickable; remove default button chrome. */
+.floating-bar {
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  -webkit-app-region: drag; /* legacy hint for Electron; harmless in Tauri */
+}
+.floating-bar:focus-visible {
+  outline: 2px solid var(--accent-from);
+  outline-offset: 2px;
+}

@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Voice — Sunrise Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Sunrise / warm theme */
+    --bg-base: #FBF5EC;
+    --bg-surface: #F4EAD3;
+    --bg-elevated: #EBDDBF;
+    --border-subtle: rgba(133, 88, 38, 0.10);
+    --border-default: rgba(133, 88, 38, 0.20);
+    --border-strong: rgba(133, 88, 38, 0.35);
+    --text-primary: #3D2817;
+    --text-secondary: #6F5436;
+    --text-muted: #A38B65;
+    --accent-from: #F97316;
+    --accent-to: #FBBF24;
+    --accent-coral: #FB923C;
+    --state-listening: #DC2626;
+    --state-success: #65A30D;
+    --state-processing: #F97316;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #FEF3E2;
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .intro {
+    max-width: 1280px;
+    margin: 0 auto 16px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .intro strong { color: var(--text-primary); font-weight: 600; }
+
+  /* Desktop frame */
+  .desktop {
+    position: relative;
+    max-width: 1280px;
+    margin: 0 auto;
+    height: 820px;
+    border-radius: 16px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 18% 22%, rgba(251, 191, 36, 0.45), transparent 50%),
+      radial-gradient(circle at 82% 18%, rgba(249, 115, 22, 0.32), transparent 55%),
+      radial-gradient(circle at 60% 80%, rgba(252, 165, 165, 0.30), transparent 55%),
+      linear-gradient(160deg, #FED7AA 0%, #FECACA 50%, #FEF3C7 100%);
+    border: 1px solid rgba(133, 88, 38, 0.15);
+  }
+
+  /* Main app window */
+  .app-window {
+    position: absolute;
+    top: 64px; left: 50%;
+    transform: translateX(-50%);
+    width: 960px; height: 600px;
+    background: var(--bg-base);
+    border-radius: 14px;
+    border: 1px solid rgba(133, 88, 38, 0.18);
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.5) inset,
+      0 30px 60px rgba(133, 88, 38, 0.18),
+      0 60px 120px rgba(133, 88, 38, 0.12);
+    display: flex; flex-direction: column;
+  }
+
+  .titlebar {
+    height: 38px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex; align-items: center;
+    padding: 0 14px; gap: 8px;
+  }
+  .traffic-lights { display: flex; gap: 8px; }
+  .light { width: 12px; height: 12px; border-radius: 50%; }
+  .light.close { background: #ff5f57; }
+  .light.min { background: #febc2e; }
+  .light.max { background: #28c840; }
+  .titlebar-title {
+    margin: 0 auto;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .app-body { flex: 1; display: flex; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+    padding: 16px 12px;
+    display: flex; flex-direction: column;
+  }
+  .brand {
+    display: flex; align-items: center; gap: 10px;
+    padding: 4px 8px 18px;
+  }
+  .brand-mark {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; color: white;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.35);
+  }
+  .brand-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; color: var(--text-primary); }
+
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.12s, color 0.12s;
+  }
+  .nav-item:hover { background: var(--bg-elevated); color: var(--text-primary); }
+  .nav-item.active {
+    background: rgba(249, 115, 22, 0.14);
+    color: var(--text-primary);
+  }
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 8px; bottom: 8px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent-from), var(--accent-to));
+    border-radius: 2px;
+  }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.9; }
+
+  /* Main pane */
+  .main { flex: 1; overflow-y: auto; padding: 24px 28px; background: var(--bg-base); }
+
+  /* Page switching */
+  .page { display: none; }
+  .page.visible { display: block; }
+
+  /* Page header */
+  .page-header { margin-bottom: 20px; }
+  .greeting {
+    font-size: 22px; font-weight: 600;
+    margin-bottom: 4px; letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  .subhead { font-size: 13px; color: var(--text-secondary); }
+  .page-title {
+    font-size: 22px; font-weight: 600;
+    letter-spacing: -0.02em; color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .page-subhead {
+    font-size: 13px; color: var(--text-secondary);
+    margin-bottom: 18px;
+  }
+  .page-header-row {
+    display: flex; align-items: flex-start;
+    gap: 16px; margin-bottom: 18px;
+  }
+  .page-header-row > div:first-child { flex: 1; min-width: 0; }
+  .page-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+  /* Dashboard stats */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .stat-label {
+    font-size: 11px; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-size: 26px; font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+  }
+  .stat-delta {
+    font-size: 11px; color: var(--state-success);
+    margin-top: 4px; font-weight: 500;
+  }
+  .stat-delta.neutral { color: var(--text-secondary); font-weight: 400; }
+
+  .section-title {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  /* Feed */
+  .feed {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .feed-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex; gap: 12px; align-items: flex-start;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-item:hover { background: var(--bg-elevated); }
+
+  .feed-type {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--bg-elevated);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .feed-type.code {
+    background: linear-gradient(135deg, rgba(249, 115, 22, 0.18), rgba(251, 191, 36, 0.22));
+    color: #B8460E;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+  .feed-content { flex: 1; min-width: 0; }
+  .feed-text {
+    font-size: 13px; line-height: 1.55;
+    color: var(--text-primary);
+    overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .feed-text.code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: #5C3A1A;
+    line-height: 1.5;
+  }
+  .feed-meta {
+    margin-top: 4px;
+    font-size: 11px; color: var(--text-muted);
+    display: flex; gap: 8px; align-items: center;
+  }
+  .lang-tag {
+    background: rgba(249, 115, 22, 0.16);
+    color: #B8460E;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+  }
+
+  /* Search input */
+  .search-wrap { position: relative; width: 240px; }
+  .search-icon {
+    position: absolute;
+    left: 10px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  .search-input {
+    width: 100%; height: 32px;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    padding: 0 12px 0 32px;
+    font-size: 12px;
+    background: white;
+    color: var(--text-primary);
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .search-input:focus {
+    border-color: var(--accent-from);
+    box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15);
+  }
+  .search-input::placeholder { color: var(--text-muted); }
+
+  /* Buttons */
+  .btn-primary {
+    height: 32px;
+    padding: 0 14px;
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 12px; font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.30);
+    transition: transform 0.1s, box-shadow 0.15s;
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(249, 115, 22, 0.40); }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-secondary {
+    height: 32px; padding: 0 12px;
+    background: white;
+    color: var(--text-primary);
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    font-size: 12px; font-weight: 500;
+    font-family: inherit; cursor: pointer;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .btn-secondary:hover { background: var(--bg-surface); border-color: var(--border-strong); }
+
+  /* Filter chips */
+  .filter-chips {
+    display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .chip {
+    height: 28px; padding: 0 12px;
+    background: white;
+    border: 1px solid var(--border-default);
+    border-radius: 14px;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: background 0.12s, border-color 0.12s;
+  }
+  .chip:hover { background: var(--bg-surface); }
+  .chip.active {
+    background: rgba(249, 115, 22, 0.14);
+    border-color: rgba(249, 115, 22, 0.30);
+    color: #B8460E;
+  }
+  .chip-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--text-muted);
+    font-weight: 400; font-size: 11px;
+  }
+  .chip.active .chip-count { color: #B8460E; opacity: 0.7; }
+
+  /* Data table */
+  .data-table-wrap {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table thead { background: rgba(133, 88, 38, 0.05); }
+  .data-table th {
+    text-align: left;
+    padding: 10px 16px;
+    font-size: 11px; font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .data-table td {
+    padding: 12px 16px;
+    font-size: 13px;
+    color: var(--text-primary);
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tbody tr { transition: background 0.1s; cursor: pointer; }
+  .data-table tbody tr:hover { background: var(--bg-elevated); }
+  .data-table td.word { font-weight: 600; }
+  .data-table td.muted { color: var(--text-muted); font-size: 12px; }
+  .phonetic {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+  .row-actions {
+    text-align: right;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  /* Category tags */
+  .cat-tag {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    font-weight: 500;
+    display: inline-block;
+  }
+  .cat-tag.names {     background: rgba(249, 115, 22, 0.15); color: #B8460E; }
+  .cat-tag.technical { background: rgba(251, 191, 36, 0.22); color: #92400E; }
+  .cat-tag.acronyms {  background: rgba(101, 163, 13, 0.15); color: #3F6212; }
+
+  /* Snippet grid */
+  .snippet-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .snippet-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 14px 16px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+  }
+  .snippet-card:hover {
+    border-color: var(--border-default);
+    transform: translateY(-1px);
+  }
+  .snippet-header {
+    display: flex; justify-content: space-between;
+    align-items: center; margin-bottom: 10px;
+  }
+  .snippet-trigger {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: #B8460E;
+    background: rgba(249, 115, 22, 0.14);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 500;
+  }
+  .snippet-preview {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.55;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    margin-bottom: 10px;
+    min-height: 56px;
+  }
+  .snippet-meta {
+    font-size: 11px; color: var(--text-muted);
+    display: flex; gap: 6px;
+  }
+  .icon-btn {
+    background: none; border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 18px; line-height: 1;
+    padding: 0 4px;
+  }
+  .icon-btn:hover { color: var(--text-primary); }
+
+  /* Settings */
+  .settings-section {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .section-h {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 0.06em;
+    padding: 14px 16px 8px;
+  }
+  .section-desc {
+    font-size: 12px; color: var(--text-muted);
+    padding: 0 16px 10px;
+  }
+  .setting-row {
+    display: flex; align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .setting-info { flex: 1; min-width: 0; }
+  .setting-label {
+    font-size: 13px; font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 2px;
+  }
+  .setting-desc { font-size: 12px; color: var(--text-secondary); }
+  .setting-control { flex-shrink: 0; }
+  .hotkey-btn {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    color: var(--text-primary);
+    padding: 6px 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: border-color 0.12s;
+  }
+  .hotkey-btn:hover { border-color: var(--accent-from); }
+
+  /* Toggle switch */
+  .toggle {
+    position: relative; display: inline-block;
+    width: 38px; height: 22px;
+    flex-shrink: 0;
+  }
+  .toggle input { opacity: 0; width: 0; height: 0; }
+  .toggle-slider {
+    position: absolute; cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--bg-elevated);
+    border: 1px solid var(--border-default);
+    border-radius: 11px;
+    transition: 0.2s;
+  }
+  .toggle-slider::before {
+    position: absolute; content: '';
+    height: 16px; width: 16px;
+    left: 2px; top: 2px;
+    background: white;
+    border-radius: 50%;
+    transition: 0.2s;
+    box-shadow: 0 1px 3px rgba(133, 88, 38, 0.25);
+  }
+  .toggle input:checked + .toggle-slider {
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    border-color: transparent;
+  }
+  .toggle input:checked + .toggle-slider::before { transform: translateX(16px); }
+
+  /* Select */
+  .select {
+    height: 32px;
+    padding: 0 28px 0 10px;
+    background: white;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='none' stroke='%236F5436' stroke-width='1.5' d='M1 1l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+    min-width: 220px;
+    outline: none;
+    transition: border-color 0.12s;
+  }
+  .select:hover { border-color: var(--border-strong); }
+  .select:focus { border-color: var(--accent-from); box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.15); }
+
+  /* Profile card */
+  .profile-card {
+    display: flex; align-items: center; gap: 14px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 600; font-size: 18px; color: white;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.30);
+    flex-shrink: 0;
+  }
+  .profile-info { flex: 1; min-width: 0; }
+  .profile-name {
+    font-size: 14px; font-weight: 600;
+    color: var(--text-primary); margin-bottom: 2px;
+  }
+  .profile-email { font-size: 12px; color: var(--text-secondary); }
+
+  /* API keys */
+  .key-row {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .key-info { flex: 1; min-width: 0; }
+  .key-name {
+    font-size: 13px; font-weight: 500;
+    color: var(--text-primary);
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 2px;
+  }
+  .key-desc { font-size: 12px; color: var(--text-secondary); }
+  .key-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--state-success);
+    box-shadow: 0 0 6px rgba(101, 163, 13, 0.6);
+    display: inline-block;
+  }
+  .key-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--bg-elevated);
+    padding: 4px 8px;
+    border-radius: 6px;
+  }
+
+  /* Usage grid */
+  .usage-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 12px 16px 16px;
+  }
+  .usage-card {
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 14px;
+  }
+  .usage-label {
+    font-size: 11px; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 6px;
+  }
+  .usage-value {
+    font-size: 22px; font-weight: 600;
+    color: var(--text-primary); letter-spacing: -0.02em;
+  }
+  .usage-meta {
+    font-size: 11px; color: var(--text-muted); margin-top: 4px;
+  }
+
+  /* Floating bar */
+  .floating-bar {
+    position: absolute;
+    bottom: 70px; left: 50%;
+    transform: translateX(-50%);
+    height: 52px;
+    border-radius: 26px;
+    background: rgba(251, 245, 236, 0.92);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid rgba(133, 88, 38, 0.20);
+    padding: 0 18px 0 16px;
+    display: flex; align-items: center;
+    gap: 12px; min-width: 340px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.6) inset,
+      0 10px 30px rgba(133, 88, 38, 0.22),
+      0 20px 60px rgba(133, 88, 38, 0.12);
+    transition: all 0.25s ease-out;
+  }
+  .floating-bar.listening {
+    border-color: rgba(220, 38, 38, 0.45);
+    box-shadow: 0 0 0 1px rgba(220, 38, 38, 0.18), 0 0 40px rgba(220, 38, 38, 0.25), 0 10px 30px rgba(133, 88, 38, 0.22);
+  }
+  .floating-bar.processing {
+    border-color: rgba(249, 115, 22, 0.50);
+    box-shadow: 0 0 0 1px rgba(249, 115, 22, 0.20), 0 0 40px rgba(249, 115, 22, 0.30), 0 10px 30px rgba(133, 88, 38, 0.22);
+  }
+  .floating-bar.success {
+    border-color: rgba(101, 163, 13, 0.45);
+    box-shadow: 0 0 0 1px rgba(101, 163, 13, 0.18), 0 0 40px rgba(101, 163, 13, 0.24), 0 10px 30px rgba(133, 88, 38, 0.22);
+  }
+  .floating-bar.code {
+    border-color: rgba(251, 191, 36, 0.55);
+    box-shadow: 0 0 0 1px rgba(251, 191, 36, 0.22), 0 0 40px rgba(251, 191, 36, 0.30), 0 10px 30px rgba(133, 88, 38, 0.22);
+  }
+
+  .bar-icon {
+    width: 28px; height: 28px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+    transition: color 0.25s;
+    position: relative;
+  }
+  .floating-bar.listening .bar-icon { color: var(--state-listening); }
+  .floating-bar.processing .bar-icon { color: var(--accent-from); }
+  .floating-bar.success .bar-icon { color: var(--state-success); }
+  .floating-bar.code .bar-icon { color: #B8460E; }
+
+  .bar-status {
+    flex: 1;
+    font-size: 13px; color: var(--text-primary);
+    font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .bar-status.muted { color: var(--text-secondary); font-weight: 400; }
+
+  .bar-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; color: var(--text-secondary);
+    padding: 3px 8px;
+    background: rgba(133, 88, 38, 0.08);
+    border-radius: 5px;
+    border: 1px solid rgba(133, 88, 38, 0.12);
+    letter-spacing: 0.02em;
+  }
+
+  .waveform { display: flex; align-items: center; gap: 3px; height: 24px; }
+  .waveform .wbar {
+    width: 3px;
+    background: var(--state-listening);
+    border-radius: 2px;
+    opacity: 0.95;
+    animation: wave 0.9s ease-in-out infinite;
+  }
+  .waveform .wbar:nth-child(1) { height: 9px;  animation-delay: 0.00s; }
+  .waveform .wbar:nth-child(2) { height: 16px; animation-delay: 0.10s; }
+  .waveform .wbar:nth-child(3) { height: 22px; animation-delay: 0.18s; }
+  .waveform .wbar:nth-child(4) { height: 18px; animation-delay: 0.30s; }
+  .waveform .wbar:nth-child(5) { height: 12px; animation-delay: 0.40s; }
+  .waveform .wbar:nth-child(6) { height: 20px; animation-delay: 0.22s; }
+  .waveform .wbar:nth-child(7) { height: 9px;  animation-delay: 0.12s; }
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1.15); }
+  }
+
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(249, 115, 22, 0.2);
+    border-top-color: var(--accent-from);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .shimmer {
+    background: linear-gradient(90deg, #6F5436 0%, #F97316 50%, #6F5436 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: -200% center; } }
+
+  .mic-pulse {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--state-listening);
+    top: 4px; right: 4px;
+    box-shadow: 0 0 12px var(--state-listening);
+    animation: pulse 1.3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.4); }
+  }
+
+  /* Faux Windows taskbar */
+  .taskbar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 40px;
+    background: rgba(255, 240, 220, 0.65);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(133, 88, 38, 0.12);
+    display: flex; align-items: center;
+    padding: 0 14px; gap: 6px;
+  }
+  .taskbar-item {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    background: rgba(133, 88, 38, 0.10);
+  }
+  .taskbar-item.app {
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    position: relative;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.35);
+  }
+  .taskbar-item.app::after {
+    content: '';
+    position: absolute;
+    bottom: -7px; left: 50%; transform: translateX(-50%);
+    width: 14px; height: 2px;
+    background: var(--text-primary); border-radius: 1px;
+  }
+  .taskbar-clock {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--text-secondary);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+
+  /* State controls */
+  .controls {
+    max-width: 1280px;
+    margin: 20px auto 0;
+    padding: 14px 16px;
+    background: rgba(255, 255, 255, 0.7);
+    border: 1px solid rgba(133, 88, 38, 0.15);
+    border-radius: 12px;
+    display: flex; align-items: center;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .controls-label {
+    color: var(--text-secondary);
+    font-size: 13px;
+    margin-right: 6px;
+    font-weight: 500;
+  }
+  .state-btn {
+    background: white;
+    border: 1px solid rgba(133, 88, 38, 0.18);
+    color: var(--text-primary);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    font-weight: 500;
+  }
+  .state-btn:hover { background: var(--bg-surface); border-color: rgba(133, 88, 38, 0.30); }
+  .state-btn.active {
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    border-color: transparent;
+    color: white;
+    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.35);
+  }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <strong>Voice — Sunrise mockup.</strong>
+  <span>Click any sidebar item to switch pages. Use the buttons below the desktop to flip the floating bar between states.</span>
+</div>
+
+<div class="desktop">
+  <!-- Main app window -->
+  <div class="app-window">
+    <div class="titlebar">
+      <div class="traffic-lights">
+        <div class="light close"></div>
+        <div class="light min"></div>
+        <div class="light max"></div>
+      </div>
+      <div class="titlebar-title">Voice</div>
+    </div>
+
+    <div class="app-body">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">V</div>
+          <div class="brand-name">Voice</div>
+        </div>
+
+        <nav class="nav">
+          <div class="nav-item active" data-page="dashboard">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+            Dashboard
+          </div>
+          <div class="nav-item" data-page="history">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            History
+          </div>
+          <div class="nav-item" data-page="dictionary">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 012-2h14v18H6a2 2 0 010-4h14"/></svg>
+            Dictionary
+          </div>
+          <div class="nav-item" data-page="snippets">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/></svg>
+            Snippets
+          </div>
+          <div class="nav-item" data-page="settings">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1A1.7 1.7 0 008 19.4a1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H2a2 2 0 010-4h.1A1.7 1.7 0 003.6 8a1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H8a1.7 1.7 0 001-1.5V2a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V8a1.7 1.7 0 001.5 1H22a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+            Settings
+          </div>
+          <div class="nav-item" data-page="account">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0116 0v1"/></svg>
+            Account
+          </div>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <!-- ============ DASHBOARD ============ -->
+        <section class="page visible" id="page-dashboard">
+          <div class="page-header">
+            <div class="greeting">Good evening, Antonio</div>
+            <div class="subhead">You've dictated 12,840 words this week — about 4 hours saved vs typing.</div>
+          </div>
+
+          <div class="stats">
+            <div class="stat-card">
+              <div class="stat-label">Words this week</div>
+              <div class="stat-value">12,840</div>
+              <div class="stat-delta">↑ 18% vs last week</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Avg dictation speed</div>
+              <div class="stat-value">142<span style="font-size:14px;color:var(--text-secondary);font-weight:400"> wpm</span></div>
+              <div class="stat-delta neutral">≈ 3× your typing speed</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-label">Time saved</div>
+              <div class="stat-value">4h 12m</div>
+              <div class="stat-delta">↑ 38 min vs last week</div>
+            </div>
+          </div>
+
+          <div class="section-title">Recent transcriptions</div>
+          <div class="feed">
+            <div class="feed-item">
+              <div class="feed-type code">&lt;/&gt;</div>
+              <div class="feed-content">
+                <div class="feed-text code">function reverseString(s: string): string {<br>&nbsp;&nbsp;return s.split('').reverse().join('');<br>}</div>
+                <div class="feed-meta">
+                  <span class="lang-tag">typescript</span>
+                  <span>· Inserted into VS Code</span>
+                  <span>· 2 min ago</span>
+                </div>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-type">A</div>
+              <div class="feed-content">
+                <div class="feed-text">Hey team, quick update on the launch — we're tracking ahead of schedule on the API integration, but I want to flag a small concern about rate limits in production.</div>
+                <div class="feed-meta">
+                  <span>Inserted into Slack</span>
+                  <span>· 18 min ago</span>
+                </div>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-type code">&lt;/&gt;</div>
+              <div class="feed-content">
+                <div class="feed-text code">const handleSubmit = async (e) => {<br>&nbsp;&nbsp;e.preventDefault();<br>&nbsp;&nbsp;await api.post('/login', formData);<br>}</div>
+                <div class="feed-meta">
+                  <span class="lang-tag">javascript</span>
+                  <span>· Inserted into Cursor</span>
+                  <span>· 1 hr ago</span>
+                </div>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-type">A</div>
+              <div class="feed-content">
+                <div class="feed-text">Following up on yesterday's conversation about the design system tokens — I think we should consolidate the spacing scale before we ship the next theme.</div>
+                <div class="feed-meta">
+                  <span>Inserted into Gmail</span>
+                  <span>· 3 hr ago</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ HISTORY ============ -->
+        <section class="page" id="page-history">
+          <div class="page-header-row">
+            <div>
+              <h1 class="page-title">History</h1>
+              <p class="page-subhead">Everything you've dictated. Searchable, filterable, exportable.</p>
+            </div>
+            <div class="page-actions">
+              <div class="search-wrap">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input type="text" class="search-input" placeholder="Search transcriptions..." />
+              </div>
+              <button class="btn-secondary">Export</button>
+            </div>
+          </div>
+
+          <div class="filter-chips">
+            <button class="chip active">All <span class="chip-count">42</span></button>
+            <button class="chip">Today <span class="chip-count">8</span></button>
+            <button class="chip">This week <span class="chip-count">42</span></button>
+            <button class="chip">Code <span class="chip-count">14</span></button>
+            <button class="chip">Prose <span class="chip-count">28</span></button>
+          </div>
+
+          <div class="section-title">Today</div>
+          <div class="feed" style="margin-bottom: 20px">
+            <div class="feed-item">
+              <div class="feed-type code">&lt;/&gt;</div>
+              <div class="feed-content">
+                <div class="feed-text code">function reverseString(s: string): string {<br>&nbsp;&nbsp;return s.split('').reverse().join('');<br>}</div>
+                <div class="feed-meta">
+                  <span class="lang-tag">typescript</span>
+                  <span>· VS Code</span>
+                  <span>· 2:14 PM</span>
+                </div>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-type">A</div>
+              <div class="feed-content">
+                <div class="feed-text">Hey team, quick update on the launch — we're tracking ahead of schedule on the API integration, but I want to flag a small concern about rate limits in production.</div>
+                <div class="feed-meta">
+                  <span>Slack</span>
+                  <span>· 1:58 PM</span>
+                </div>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-type code">&lt;/&gt;</div>
+              <div class="feed-content">
+                <div class="feed-text code">const handleSubmit = async (e) => {<br>&nbsp;&nbsp;e.preventDefault();<br>&nbsp;&nbsp;await api.post('/login', formData);<br>}</div>
+                <div class="feed-meta">
+                  <span class="lang-tag">javascript</span>
+                  <span>· Cursor</span>
+                  <span>· 12:32 PM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-title">Yesterday</div>
+          <div class="feed">
+            <div class="feed-item">
+              <div class="feed-type">A</div>
+              <div class="feed-content">
+                <div class="feed-text">Following up on yesterday's conversation about the design system tokens — I think we should consolidate the spacing scale before we ship the next theme.</div>
+                <div class="feed-meta">
+                  <span>Gmail</span>
+                  <span>· 6:18 PM</span>
+                </div>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-type code">&lt;/&gt;</div>
+              <div class="feed-content">
+                <div class="feed-text code">interface User {<br>&nbsp;&nbsp;id: string;<br>&nbsp;&nbsp;email: string;<br>&nbsp;&nbsp;createdAt: Date;<br>}</div>
+                <div class="feed-meta">
+                  <span class="lang-tag">typescript</span>
+                  <span>· VS Code</span>
+                  <span>· 4:42 PM</span>
+                </div>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-type">A</div>
+              <div class="feed-content">
+                <div class="feed-text">Thanks for the thorough review. A few responses inline — for the caching question, I think we can punt on it until we see actual production traffic, since the read patterns might surprise us.</div>
+                <div class="feed-meta">
+                  <span>GitHub</span>
+                  <span>· 2:08 PM</span>
+                </div>
+              </div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-type code">&lt;/&gt;</div>
+              <div class="feed-content">
+                <div class="feed-text code">SELECT user_id, COUNT(*) as sessions<br>FROM events<br>WHERE created_at > NOW() - INTERVAL '7 days'<br>GROUP BY user_id;</div>
+                <div class="feed-meta">
+                  <span class="lang-tag">sql</span>
+                  <span>· DataGrip</span>
+                  <span>· 11:30 AM</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ DICTIONARY ============ -->
+        <section class="page" id="page-dictionary">
+          <div class="page-header-row">
+            <div>
+              <h1 class="page-title">Dictionary</h1>
+              <p class="page-subhead">Words and names you want spelled correctly. Sent as hints to Deepgram on every transcription.</p>
+            </div>
+            <div class="page-actions">
+              <div class="search-wrap">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input type="text" class="search-input" placeholder="Search words..." />
+              </div>
+              <button class="btn-primary">+ Add word</button>
+            </div>
+          </div>
+
+          <div class="filter-chips">
+            <button class="chip active">All <span class="chip-count">24</span></button>
+            <button class="chip">Names <span class="chip-count">8</span></button>
+            <button class="chip">Technical <span class="chip-count">12</span></button>
+            <button class="chip">Acronyms <span class="chip-count">4</span></button>
+          </div>
+
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Word</th>
+                  <th>Pronunciation</th>
+                  <th>Category</th>
+                  <th>Last used</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="word">Antonio</td>
+                  <td><span class="phonetic">an-TOH-nee-oh</span></td>
+                  <td><span class="cat-tag names">Names</span></td>
+                  <td class="muted">2 min ago</td>
+                  <td class="row-actions">⋯</td>
+                </tr>
+                <tr>
+                  <td class="word">Tauri</td>
+                  <td><span class="phonetic">TOW-ree</span></td>
+                  <td><span class="cat-tag technical">Technical</span></td>
+                  <td class="muted">1 hr ago</td>
+                  <td class="row-actions">⋯</td>
+                </tr>
+                <tr>
+                  <td class="word">useState</td>
+                  <td><span class="phonetic">use STATE</span></td>
+                  <td><span class="cat-tag technical">Technical</span></td>
+                  <td class="muted">3 hr ago</td>
+                  <td class="row-actions">⋯</td>
+                </tr>
+                <tr>
+                  <td class="word">Anthropic</td>
+                  <td><span class="phonetic">an-THROW-pik</span></td>
+                  <td><span class="cat-tag names">Names</span></td>
+                  <td class="muted">5 hr ago</td>
+                  <td class="row-actions">⋯</td>
+                </tr>
+                <tr>
+                  <td class="word">JSX</td>
+                  <td><span class="phonetic">J-S-X</span></td>
+                  <td><span class="cat-tag acronyms">Acronyms</span></td>
+                  <td class="muted">yesterday</td>
+                  <td class="row-actions">⋯</td>
+                </tr>
+                <tr>
+                  <td class="word">kebab-case</td>
+                  <td><span class="phonetic">ke-BOB case</span></td>
+                  <td><span class="cat-tag technical">Technical</span></td>
+                  <td class="muted">2 days ago</td>
+                  <td class="row-actions">⋯</td>
+                </tr>
+                <tr>
+                  <td class="word">Deepgram</td>
+                  <td><span class="phonetic">DEEP-gram</span></td>
+                  <td><span class="cat-tag names">Names</span></td>
+                  <td class="muted">3 days ago</td>
+                  <td class="row-actions">⋯</td>
+                </tr>
+                <tr>
+                  <td class="word">TypeScript</td>
+                  <td><span class="phonetic">TYPE-script</span></td>
+                  <td><span class="cat-tag technical">Technical</span></td>
+                  <td class="muted">1 wk ago</td>
+                  <td class="row-actions">⋯</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ============ SNIPPETS ============ -->
+        <section class="page" id="page-snippets">
+          <div class="page-header-row">
+            <div>
+              <h1 class="page-title">Snippets</h1>
+              <p class="page-subhead">Say a wake phrase and Voice expands it into a longer block of text.</p>
+            </div>
+            <div class="page-actions">
+              <div class="search-wrap">
+                <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+                <input type="text" class="search-input" placeholder="Search snippets..." />
+              </div>
+              <button class="btn-primary">+ New snippet</button>
+            </div>
+          </div>
+
+          <div class="snippet-grid">
+            <div class="snippet-card">
+              <div class="snippet-header">
+                <div class="snippet-trigger">"snippet email opener"</div>
+                <button class="icon-btn">⋯</button>
+              </div>
+              <div class="snippet-preview">Hi [name],<br>Hope you're having a great week. Following up on our last conversation...</div>
+              <div class="snippet-meta">
+                <span>Used 14 times</span>
+                <span>· last used 2 min ago</span>
+              </div>
+            </div>
+            <div class="snippet-card">
+              <div class="snippet-header">
+                <div class="snippet-trigger">"snippet meeting recap"</div>
+                <button class="icon-btn">⋯</button>
+              </div>
+              <div class="snippet-preview">Quick recap of today's meeting:<br>1. Decisions: ...<br>2. Action items: ...</div>
+              <div class="snippet-meta">
+                <span>Used 6 times</span>
+                <span>· last used 1 day ago</span>
+              </div>
+            </div>
+            <div class="snippet-card">
+              <div class="snippet-header">
+                <div class="snippet-trigger">"snippet PR description"</div>
+                <button class="icon-btn">⋯</button>
+              </div>
+              <div class="snippet-preview">## What changed<br>## Why<br>## Testing<br>## Screenshots</div>
+              <div class="snippet-meta">
+                <span>Used 22 times</span>
+                <span>· last used 3 hr ago</span>
+              </div>
+            </div>
+            <div class="snippet-card">
+              <div class="snippet-header">
+                <div class="snippet-trigger">"snippet signoff"</div>
+                <button class="icon-btn">⋯</button>
+              </div>
+              <div class="snippet-preview">Thanks,<br>Antonio</div>
+              <div class="snippet-meta">
+                <span>Used 38 times</span>
+                <span>· last used 12 min ago</span>
+              </div>
+            </div>
+            <div class="snippet-card">
+              <div class="snippet-header">
+                <div class="snippet-trigger">"snippet daily standup"</div>
+                <button class="icon-btn">⋯</button>
+              </div>
+              <div class="snippet-preview">Yesterday: ...<br>Today: ...<br>Blockers: none</div>
+              <div class="snippet-meta">
+                <span>Used 8 times</span>
+                <span>· last used yesterday</span>
+              </div>
+            </div>
+            <div class="snippet-card">
+              <div class="snippet-header">
+                <div class="snippet-trigger">"snippet code review"</div>
+                <button class="icon-btn">⋯</button>
+              </div>
+              <div class="snippet-preview">A few small things — overall looks good. Let me know what you think about the inline comments.</div>
+              <div class="snippet-meta">
+                <span>Used 11 times</span>
+                <span>· last used 4 days ago</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ SETTINGS ============ -->
+        <section class="page" id="page-settings">
+          <div class="page-header">
+            <h1 class="page-title">Settings</h1>
+            <p class="page-subhead">Configure how Voice listens, transcribes, and inserts.</p>
+          </div>
+
+          <div class="settings-section">
+            <h2 class="section-h">General</h2>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Launch at startup</div>
+                <div class="setting-desc">Open Voice automatically when Windows starts.</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Theme</div>
+                <div class="setting-desc">Sunrise is the default warm theme.</div>
+              </div>
+              <div class="setting-control">
+                <select class="select">
+                  <option>Sunrise</option>
+                  <option>Dark</option>
+                  <option>Auto (match system)</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Default language</div>
+                <div class="setting-desc">What language Voice assumes unless detected otherwise.</div>
+              </div>
+              <div class="setting-control">
+                <select class="select">
+                  <option>English (US)</option>
+                  <option>English (UK)</option>
+                  <option>Spanish</option>
+                  <option>French</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h2 class="section-h">Hotkeys</h2>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Push-to-talk</div>
+                <div class="setting-desc">Hold to record. Release to transcribe and insert.</div>
+              </div>
+              <div class="setting-control">
+                <button class="hotkey-btn">Right Alt</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Code mode</div>
+                <div class="setting-desc">Double-tap to send the next dictation through Claude.</div>
+              </div>
+              <div class="setting-control">
+                <button class="hotkey-btn">Right Alt · 2×</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Cancel current dictation</div>
+                <div class="setting-desc">Discard audio captured since hold started.</div>
+              </div>
+              <div class="setting-control">
+                <button class="hotkey-btn">Esc</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h2 class="section-h">Audio</h2>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Input device</div>
+                <div class="setting-desc">Which microphone Voice records from.</div>
+              </div>
+              <div class="setting-control">
+                <select class="select">
+                  <option>Default — Realtek Audio</option>
+                  <option>AirPods Pro</option>
+                  <option>Shure MV7</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Trim silence</div>
+                <div class="setting-desc">Cut leading and trailing silence before sending audio.</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Noise suppression</div>
+                <div class="setting-desc">Filter background noise before transcription.</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h2 class="section-h">Models</h2>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Speech-to-text</div>
+                <div class="setting-desc">The model that transcribes your audio.</div>
+              </div>
+              <div class="setting-control">
+                <select class="select">
+                  <option>Deepgram Nova-3 (recommended)</option>
+                  <option>OpenAI gpt-4o-transcribe</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Code generation</div>
+                <div class="setting-desc">The model that turns your transcript into code.</div>
+              </div>
+              <div class="setting-control">
+                <select class="select">
+                  <option>Claude Sonnet 4.6 (recommended)</option>
+                  <option>Claude Haiku 4.5</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Auto-detect code language</div>
+                <div class="setting-desc">Let Claude infer the language from your active editor.</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h2 class="section-h">Privacy</h2>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">History retention</div>
+                <div class="setting-desc">How long to keep transcriptions on this device.</div>
+              </div>
+              <div class="setting-control">
+                <select class="select">
+                  <option>Forever</option>
+                  <option>90 days</option>
+                  <option>30 days</option>
+                  <option>Off (don't save)</option>
+                </select>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Save audio recordings</div>
+                <div class="setting-desc">Keep original audio alongside the transcript. Useful for debugging.</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+            <div class="setting-row">
+              <div class="setting-info">
+                <div class="setting-label">Anonymous usage analytics</div>
+                <div class="setting-desc">Send error reports and usage stats. Never transcript content.</div>
+              </div>
+              <div class="setting-control">
+                <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ============ ACCOUNT ============ -->
+        <section class="page" id="page-account">
+          <div class="page-header">
+            <h1 class="page-title">Account</h1>
+            <p class="page-subhead">Your profile and API connections.</p>
+          </div>
+
+          <div class="profile-card">
+            <div class="avatar">A</div>
+            <div class="profile-info">
+              <div class="profile-name">Antonio Milane</div>
+              <div class="profile-email">antonio.milane.personal@gmail.com</div>
+            </div>
+            <button class="btn-secondary">Sign out</button>
+          </div>
+
+          <div class="settings-section">
+            <h2 class="section-h">API keys</h2>
+            <p class="section-desc">Voice connects directly to these providers. Keys stay on this device.</p>
+            <div class="key-row">
+              <div class="key-info">
+                <div class="key-name"><span class="key-dot"></span>Deepgram</div>
+                <div class="key-desc">Speech-to-text · Nova-3 model</div>
+              </div>
+              <div class="key-value">sk-d••••••••a7c2</div>
+              <button class="btn-secondary">Update</button>
+            </div>
+            <div class="key-row">
+              <div class="key-info">
+                <div class="key-name"><span class="key-dot"></span>Anthropic</div>
+                <div class="key-desc">Code generation · Claude Sonnet 4.6</div>
+              </div>
+              <div class="key-value">sk-ant-••••••e8f3</div>
+              <button class="btn-secondary">Update</button>
+            </div>
+          </div>
+
+          <div class="settings-section">
+            <h2 class="section-h">Usage this month</h2>
+            <div class="usage-grid">
+              <div class="usage-card">
+                <div class="usage-label">Minutes transcribed</div>
+                <div class="usage-value">421</div>
+                <div class="usage-meta">Deepgram · ~$1.81</div>
+              </div>
+              <div class="usage-card">
+                <div class="usage-label">Words inserted</div>
+                <div class="usage-value">47,328</div>
+                <div class="usage-meta">≈ 13 hours saved</div>
+              </div>
+              <div class="usage-card">
+                <div class="usage-label">Code transcriptions</div>
+                <div class="usage-value">312</div>
+                <div class="usage-meta">Claude · ~$2.40</div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating bar -->
+  <div class="floating-bar" id="bar">
+    <div class="bar-icon" id="bar-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg>
+    </div>
+    <div class="bar-status" id="bar-status"><span class="muted">Hold Right Alt to dictate</span></div>
+    <div class="bar-hint">Right Alt</div>
+  </div>
+
+  <!-- Faux Windows taskbar -->
+  <div class="taskbar">
+    <div class="taskbar-item app"></div>
+    <div class="taskbar-item"></div>
+    <div class="taskbar-item"></div>
+    <div class="taskbar-item"></div>
+    <div class="taskbar-clock">11:42 PM</div>
+  </div>
+</div>
+
+<div class="controls">
+  <span class="controls-label">Floating bar state:</span>
+  <button class="state-btn active" data-state="idle">Idle</button>
+  <button class="state-btn" data-state="listening">Listening</button>
+  <button class="state-btn" data-state="processing">Processing</button>
+  <button class="state-btn" data-state="success">Just inserted</button>
+  <button class="state-btn" data-state="code">Code mode</button>
+  <button class="state-btn" data-state="error">Error</button>
+</div>
+
+<script>
+  // -- Floating bar state switching --
+  const bar = document.getElementById('bar');
+  const status = document.getElementById('bar-status');
+  const icon = document.getElementById('bar-icon');
+  const hint = document.querySelector('.bar-hint');
+
+  const ICONS = {
+    mic: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg>',
+    micFilled: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="12" rx="3"/></svg><span class="mic-pulse"></span>',
+    check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>',
+    code: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg>',
+    warn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.7L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.7a2 2 0 00-3.4 0z"/></svg>',
+  };
+
+  const STATES = {
+    idle:       { cls: '',           icon: ICONS.mic,       status: '<span class="muted">Hold Right Alt to dictate</span>', hint: 'Right Alt' },
+    listening:  { cls: 'listening',  icon: ICONS.micFilled, status: '<div class="waveform"><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div></div>', hint: 'Release to send' },
+    processing: { cls: 'processing', icon: '<div class="spinner"></div>', status: '<span class="shimmer">Transcribing…</span>', hint: 'Right Alt' },
+    success:    { cls: 'success',    icon: ICONS.check,     status: 'Inserted into VS Code', hint: 'Ctrl+Z to undo' },
+    code:       { cls: 'code',       icon: ICONS.code,      status: 'Code mode · listening', hint: 'Release to send' },
+    error:      { cls: '',           icon: ICONS.warn,      status: "<span style='color:#B45309'>Couldn't transcribe — click to retry</span>", hint: 'Right Alt' },
+  };
+
+  function setBarState(name) {
+    const s = STATES[name];
+    bar.className = 'floating-bar ' + s.cls;
+    icon.innerHTML = s.icon;
+    status.innerHTML = s.status;
+    hint.textContent = s.hint;
+  }
+
+  document.querySelectorAll('.state-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setBarState(btn.dataset.state);
+    });
+  });
+
+  // -- Sidebar nav: switch pages --
+  document.querySelectorAll('.nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const page = item.dataset.page;
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('visible'));
+      item.classList.add('active');
+      const target = document.getElementById('page-' + page);
+      if (target) target.classList.add('visible');
+      document.querySelector('.main').scrollTop = 0;
+    });
+  });
+
+  // -- Filter chips: toggle within a group --
+  document.querySelectorAll('.filter-chips').forEach(group => {
+    group.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        group.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+      });
+    });
+  });
+</script>
+
+</body>
+</html>

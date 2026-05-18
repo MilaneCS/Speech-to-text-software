@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Voice — UI Mockup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-base: #0a0a0f;
+    --bg-surface: #14141a;
+    --bg-elevated: #1c1c24;
+    --border-subtle: rgba(255,255,255,0.06);
+    --border-default: rgba(255,255,255,0.10);
+    --text-primary: #f5f5f7;
+    --text-secondary: #9a9aa5;
+    --text-muted: #5a5a65;
+    --accent-from: #a855f7;
+    --accent-to: #ec4899;
+    --state-listening: #ef4444;
+    --state-success: #10b981;
+    --state-processing: #a855f7;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #1d1c2a;
+    color: var(--text-primary);
+    min-height: 100vh;
+    padding: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .intro {
+    max-width: 1280px;
+    margin: 0 auto 20px;
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .intro strong { color: white; font-weight: 600; }
+
+  /* Desktop frame */
+  .desktop {
+    position: relative;
+    max-width: 1280px;
+    margin: 0 auto;
+    height: 820px;
+    border-radius: 16px;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 22% 18%, rgba(168, 85, 247, 0.20), transparent 50%),
+      radial-gradient(circle at 82% 70%, rgba(236, 72, 153, 0.14), transparent 55%),
+      linear-gradient(180deg, #1d1830 0%, #0e0c1c 100%);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+
+  /* Main app window */
+  .app-window {
+    position: absolute;
+    top: 64px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 960px;
+    height: 600px;
+    background: var(--bg-base);
+    border-radius: 12px;
+    border: 1px solid var(--border-default);
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.04),
+      0 30px 60px rgba(0,0,0,0.5),
+      0 60px 120px rgba(0,0,0,0.3);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .titlebar {
+    height: 38px;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    gap: 8px;
+  }
+  .traffic-lights { display: flex; gap: 8px; }
+  .light { width: 12px; height: 12px; border-radius: 50%; }
+  .light.close { background: #ff5f57; }
+  .light.min { background: #febc2e; }
+  .light.max { background: #28c840; }
+  .titlebar-title {
+    margin: 0 auto;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  .app-body { flex: 1; display: flex; overflow: hidden; }
+
+  /* Sidebar */
+  .sidebar {
+    width: 220px;
+    background: var(--bg-surface);
+    border-right: 1px solid var(--border-subtle);
+    padding: 16px 12px;
+    display: flex;
+    flex-direction: column;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 4px 8px 18px;
+  }
+  .brand-mark {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px; color: white;
+  }
+  .brand-name { font-size: 14px; font-weight: 600; letter-spacing: -0.01em; }
+
+  .nav { display: flex; flex-direction: column; gap: 2px; }
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: var(--text-secondary);
+    font-size: 13px;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.12s, color 0.12s;
+  }
+  .nav-item:hover { background: var(--bg-elevated); color: var(--text-primary); }
+  .nav-item.active {
+    background: rgba(168, 85, 247, 0.10);
+    color: var(--text-primary);
+  }
+  .nav-item.active::before {
+    content: '';
+    position: absolute; left: 0; top: 8px; bottom: 8px;
+    width: 2px;
+    background: linear-gradient(180deg, var(--accent-from), var(--accent-to));
+    border-radius: 2px;
+  }
+  .nav-icon { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+
+  .sidebar-footer {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .credits { padding: 8px 10px; font-size: 11px; color: var(--text-muted); }
+  .credits-row {
+    display: flex; justify-content: space-between;
+    margin-top: 4px; color: var(--text-secondary);
+  }
+  .credits-bar {
+    margin-top: 8px; height: 4px;
+    background: var(--bg-elevated);
+    border-radius: 2px; overflow: hidden;
+  }
+  .credits-fill {
+    height: 100%; width: 62%;
+    background: linear-gradient(90deg, var(--accent-from), var(--accent-to));
+  }
+
+  /* Main pane */
+  .main { flex: 1; overflow-y: auto; padding: 24px 28px; }
+  .page-header { margin-bottom: 22px; }
+  .greeting {
+    font-size: 22px; font-weight: 600;
+    margin-bottom: 4px; letter-spacing: -0.02em;
+  }
+  .subhead { font-size: 13px; color: var(--text-secondary); }
+
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 16px;
+  }
+  .stat-label {
+    font-size: 11px; color: var(--text-secondary);
+    text-transform: uppercase; letter-spacing: 0.04em;
+    margin-bottom: 8px;
+  }
+  .stat-value {
+    font-size: 26px; font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .stat-delta {
+    font-size: 11px; color: var(--state-success); margin-top: 4px;
+  }
+  .stat-delta.neutral { color: var(--text-secondary); }
+
+  .section-title {
+    font-size: 11px; font-weight: 600;
+    color: var(--text-secondary);
+    margin-bottom: 12px;
+    text-transform: uppercase; letter-spacing: 0.06em;
+  }
+
+  .feed {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .feed-item {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--border-subtle);
+    display: flex; gap: 12px; align-items: flex-start;
+    cursor: pointer;
+    transition: background 0.12s;
+  }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-item:hover { background: var(--bg-elevated); }
+
+  .feed-type {
+    width: 32px; height: 32px;
+    border-radius: 8px;
+    background: var(--bg-elevated);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--text-secondary);
+    flex-shrink: 0;
+  }
+  .feed-type.code {
+    background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(236, 72, 153, 0.18));
+    color: #d8b4fe;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+  }
+  .feed-content { flex: 1; min-width: 0; }
+  .feed-text {
+    font-size: 13px; line-height: 1.55;
+    color: var(--text-primary);
+    overflow: hidden; text-overflow: ellipsis;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .feed-text.code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px; color: #e8d4ff;
+    line-height: 1.5;
+  }
+  .feed-meta {
+    margin-top: 4px;
+    font-size: 11px; color: var(--text-muted);
+    display: flex; gap: 8px; align-items: center;
+  }
+  .lang-tag {
+    background: rgba(168, 85, 247, 0.15);
+    color: #d8b4fe;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+  }
+
+  /* Floating bar */
+  .floating-bar {
+    position: absolute;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    height: 52px;
+    border-radius: 26px;
+    background: rgba(28, 28, 36, 0.88);
+    backdrop-filter: blur(24px);
+    -webkit-backdrop-filter: blur(24px);
+    border: 1px solid var(--border-default);
+    padding: 0 18px 0 16px;
+    display: flex; align-items: center;
+    gap: 12px;
+    min-width: 340px;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.04),
+      0 10px 30px rgba(0,0,0,0.5),
+      0 20px 60px rgba(0,0,0,0.3);
+    transition: all 0.25s ease-out;
+  }
+  .floating-bar.listening {
+    border-color: rgba(239, 68, 68, 0.4);
+    box-shadow:
+      0 0 0 1px rgba(239, 68, 68, 0.2),
+      0 0 40px rgba(239, 68, 68, 0.22),
+      0 10px 30px rgba(0,0,0,0.5);
+  }
+  .floating-bar.processing {
+    border-color: rgba(168, 85, 247, 0.4);
+    box-shadow:
+      0 0 0 1px rgba(168, 85, 247, 0.2),
+      0 0 40px rgba(168, 85, 247, 0.22),
+      0 10px 30px rgba(0,0,0,0.5);
+  }
+  .floating-bar.success {
+    border-color: rgba(16, 185, 129, 0.4);
+    box-shadow:
+      0 0 0 1px rgba(16, 185, 129, 0.2),
+      0 0 40px rgba(16, 185, 129, 0.22),
+      0 10px 30px rgba(0,0,0,0.5);
+  }
+  .floating-bar.code {
+    border-color: rgba(168, 85, 247, 0.4);
+    box-shadow:
+      0 0 0 1px rgba(168, 85, 247, 0.2),
+      0 0 40px rgba(168, 85, 247, 0.18),
+      0 10px 30px rgba(0,0,0,0.5);
+  }
+
+  .bar-icon {
+    width: 28px; height: 28px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-secondary);
+    transition: color 0.25s;
+    position: relative;
+  }
+  .floating-bar.listening .bar-icon { color: var(--state-listening); }
+  .floating-bar.processing .bar-icon { color: #d8b4fe; }
+  .floating-bar.success .bar-icon { color: var(--state-success); }
+  .floating-bar.code .bar-icon { color: #d8b4fe; }
+
+  .bar-status {
+    flex: 1;
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: 500;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .bar-status.muted { color: var(--text-secondary); font-weight: 400; }
+
+  .bar-hint {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    padding: 3px 8px;
+    background: rgba(255,255,255,0.04);
+    border-radius: 5px;
+    border: 1px solid var(--border-subtle);
+    letter-spacing: 0.02em;
+  }
+
+  /* Waveform */
+  .waveform { display: flex; align-items: center; gap: 3px; height: 24px; }
+  .waveform .wbar {
+    width: 3px;
+    background: var(--state-listening);
+    border-radius: 2px;
+    opacity: 0.9;
+    animation: wave 0.9s ease-in-out infinite;
+  }
+  .waveform .wbar:nth-child(1) { height: 9px;  animation-delay: 0.00s; }
+  .waveform .wbar:nth-child(2) { height: 16px; animation-delay: 0.10s; }
+  .waveform .wbar:nth-child(3) { height: 22px; animation-delay: 0.18s; }
+  .waveform .wbar:nth-child(4) { height: 18px; animation-delay: 0.30s; }
+  .waveform .wbar:nth-child(5) { height: 12px; animation-delay: 0.40s; }
+  .waveform .wbar:nth-child(6) { height: 20px; animation-delay: 0.22s; }
+  .waveform .wbar:nth-child(7) { height: 9px;  animation-delay: 0.12s; }
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.4); }
+    50% { transform: scaleY(1.15); }
+  }
+
+  /* Spinner */
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(168, 85, 247, 0.2);
+    border-top-color: #d8b4fe;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Shimmer for processing text */
+  .shimmer {
+    background: linear-gradient(90deg, #9a9aa5 0%, #f5f5f7 50%, #9a9aa5 100%);
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: shimmer 2s linear infinite;
+  }
+  @keyframes shimmer { to { background-position: -200% center; } }
+
+  /* Pulsing mic dot when listening */
+  .mic-pulse {
+    position: absolute;
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--state-listening);
+    top: 4px; right: 4px;
+    box-shadow: 0 0 12px var(--state-listening);
+    animation: pulse 1.3s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(1.4); }
+  }
+
+  /* Faux Windows taskbar */
+  .taskbar {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 40px;
+    background: rgba(0,0,0,0.55);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex; align-items: center;
+    padding: 0 14px;
+    gap: 6px;
+  }
+  .taskbar-item {
+    width: 30px; height: 30px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.06);
+  }
+  .taskbar-item.app {
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    position: relative;
+  }
+  .taskbar-item.app::after {
+    content: '';
+    position: absolute;
+    bottom: -7px; left: 50%; transform: translateX(-50%);
+    width: 14px; height: 2px;
+    background: white; border-radius: 1px;
+  }
+  .taskbar-clock {
+    margin-left: auto;
+    font-size: 11px;
+    color: rgba(255,255,255,0.6);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Controls below */
+  .controls {
+    max-width: 1280px;
+    margin: 20px auto 0;
+    padding: 14px 16px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    display: flex; align-items: center;
+    gap: 10px; flex-wrap: wrap;
+  }
+  .controls-label {
+    color: rgba(255,255,255,0.7);
+    font-size: 13px;
+    margin-right: 6px;
+  }
+  .state-btn {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.10);
+    color: var(--text-primary);
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .state-btn:hover { background: rgba(255,255,255,0.10); }
+  .state-btn.active {
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    border-color: transparent;
+  }
+</style>
+</head>
+<body>
+
+<div class="intro">
+  <strong>Voice — UI mockup.</strong>
+  <span>Use the buttons below to flip the floating bar between states.</span>
+</div>
+
+<div class="desktop">
+  <!-- Main app window -->
+  <div class="app-window">
+    <div class="titlebar">
+      <div class="traffic-lights">
+        <div class="light close"></div>
+        <div class="light min"></div>
+        <div class="light max"></div>
+      </div>
+      <div class="titlebar-title">Voice</div>
+    </div>
+
+    <div class="app-body">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">V</div>
+          <div class="brand-name">Voice</div>
+        </div>
+
+        <nav class="nav">
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+            Dashboard
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            History
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 012-2h14v18H6a2 2 0 010-4h14"/></svg>
+            Dictionary
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/></svg>
+            Snippets
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1A1.7 1.7 0 008 19.4a1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H2a2 2 0 010-4h.1A1.7 1.7 0 003.6 8a1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H8a1.7 1.7 0 001-1.5V2a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V8a1.7 1.7 0 001.5 1H22a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg>
+            Settings
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-1a6 6 0 0116 0v1"/></svg>
+            Account
+          </div>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="credits">
+            <div>API credits</div>
+            <div class="credits-row">
+              <span>$6.20</span>
+              <span>of $10.00</span>
+            </div>
+            <div class="credits-bar"><div class="credits-fill"></div></div>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="page-header">
+          <div class="greeting">Good evening, Antonio</div>
+          <div class="subhead">You've dictated 12,840 words this week — about 4 hours saved vs typing.</div>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-label">Words this week</div>
+            <div class="stat-value">12,840</div>
+            <div class="stat-delta">↑ 18% vs last week</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Avg dictation speed</div>
+            <div class="stat-value">142<span style="font-size:14px;color:var(--text-secondary);font-weight:400"> wpm</span></div>
+            <div class="stat-delta neutral">≈ 3× your typing speed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Time saved</div>
+            <div class="stat-value">4h 12m</div>
+            <div class="stat-delta">↑ 38 min vs last week</div>
+          </div>
+        </div>
+
+        <div class="section-title">Recent transcriptions</div>
+        <div class="feed">
+          <div class="feed-item">
+            <div class="feed-type code">&lt;/&gt;</div>
+            <div class="feed-content">
+              <div class="feed-text code">function reverseString(s: string): string {<br>&nbsp;&nbsp;return s.split('').reverse().join('');<br>}</div>
+              <div class="feed-meta">
+                <span class="lang-tag">typescript</span>
+                <span>· Inserted into VS Code</span>
+                <span>· 2 min ago</span>
+              </div>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-type">A</div>
+            <div class="feed-content">
+              <div class="feed-text">Hey team, quick update on the launch — we're tracking ahead of schedule on the API integration, but I want to flag a small concern about rate limits in production.</div>
+              <div class="feed-meta">
+                <span>Inserted into Slack</span>
+                <span>· 18 min ago</span>
+              </div>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-type code">&lt;/&gt;</div>
+            <div class="feed-content">
+              <div class="feed-text code">const handleSubmit = async (e) => {<br>&nbsp;&nbsp;e.preventDefault();<br>&nbsp;&nbsp;await api.post('/login', formData);<br>}</div>
+              <div class="feed-meta">
+                <span class="lang-tag">javascript</span>
+                <span>· Inserted into Cursor</span>
+                <span>· 1 hr ago</span>
+              </div>
+            </div>
+          </div>
+          <div class="feed-item">
+            <div class="feed-type">A</div>
+            <div class="feed-content">
+              <div class="feed-text">Following up on yesterday's conversation about the design system tokens — I think we should consolidate the spacing scale before we ship the next theme.</div>
+              <div class="feed-meta">
+                <span>Inserted into Gmail</span>
+                <span>· 3 hr ago</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating bar (the persistent indicator) -->
+  <div class="floating-bar" id="bar">
+    <div class="bar-icon" id="bar-icon">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg>
+    </div>
+    <div class="bar-status" id="bar-status"><span class="muted">Hold Right Alt to dictate</span></div>
+    <div class="bar-hint">Right Alt</div>
+  </div>
+
+  <!-- Faux Windows taskbar -->
+  <div class="taskbar">
+    <div class="taskbar-item app"></div>
+    <div class="taskbar-item"></div>
+    <div class="taskbar-item"></div>
+    <div class="taskbar-item"></div>
+    <div class="taskbar-clock">11:42 PM</div>
+  </div>
+</div>
+
+<div class="controls">
+  <span class="controls-label">Floating bar state:</span>
+  <button class="state-btn active" data-state="idle">Idle</button>
+  <button class="state-btn" data-state="listening">Listening</button>
+  <button class="state-btn" data-state="processing">Processing</button>
+  <button class="state-btn" data-state="success">Just inserted</button>
+  <button class="state-btn" data-state="code">Code mode</button>
+  <button class="state-btn" data-state="error">Error</button>
+</div>
+
+<script>
+  const bar = document.getElementById('bar');
+  const status = document.getElementById('bar-status');
+  const icon = document.getElementById('bar-icon');
+  const hint = document.querySelector('.bar-hint');
+
+  const ICONS = {
+    mic: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg>',
+    micFilled: '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="12" rx="3"/></svg><span class="mic-pulse"></span>',
+    check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>',
+    code: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg>',
+    warn: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.7L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.7a2 2 0 00-3.4 0z"/></svg>',
+  };
+
+  const STATES = {
+    idle: {
+      cls: '',
+      icon: ICONS.mic,
+      status: '<span class="muted">Hold Right Alt to dictate</span>',
+      hint: 'Right Alt',
+    },
+    listening: {
+      cls: 'listening',
+      icon: ICONS.micFilled,
+      status: '<div class="waveform"><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div></div>',
+      hint: 'Release to send',
+    },
+    processing: {
+      cls: 'processing',
+      icon: '<div class="spinner"></div>',
+      status: '<span class="shimmer">Transcribing…</span>',
+      hint: 'Right Alt',
+    },
+    success: {
+      cls: 'success',
+      icon: ICONS.check,
+      status: 'Inserted into VS Code',
+      hint: 'Ctrl+Z to undo',
+    },
+    code: {
+      cls: 'code',
+      icon: ICONS.code,
+      status: 'Code mode · listening',
+      hint: 'Release to send',
+    },
+    error: {
+      cls: '',
+      icon: ICONS.warn,
+      status: "<span style='color:#fbbf24'>Couldn't transcribe — click to retry</span>",
+      hint: 'Right Alt',
+    },
+  };
+
+  function setState(name) {
+    const s = STATES[name];
+    bar.className = 'floating-bar ' + s.cls;
+    icon.innerHTML = s.icon;
+    status.innerHTML = s.status;
+    hint.textContent = s.hint;
+  }
+
+  document.querySelectorAll('.state-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.state-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      setState(btn.dataset.state);
+    });
+  });
+</script>
+
+</body>
+</html>

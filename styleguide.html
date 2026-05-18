@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Voice — Design System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="theme.css" />
+<link rel="stylesheet" href="components.css" />
+
+<style>
+  /* ==================== Style guide–only layout ==================== */
+  body { background: #FEF3E2; padding: 0; }
+
+  .sg-header {
+    background: var(--bg-base);
+    border-bottom: 1px solid var(--border-subtle);
+    padding: 32px 40px 0;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    backdrop-filter: blur(20px);
+    background: rgba(251, 245, 236, 0.92);
+  }
+  .sg-title { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; color: var(--text-primary); }
+  .sg-subtitle { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+  .sg-nav {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    padding-bottom: 12px;
+  }
+  .sg-nav a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: background 0.12s, color 0.12s;
+  }
+  .sg-nav a:hover { background: var(--bg-surface); color: var(--text-primary); }
+
+  .sg-main { max-width: 1080px; margin: 0 auto; padding: 32px 40px 80px; }
+
+  .sg-section { margin-bottom: 56px; scroll-margin-top: 140px; }
+  .sg-section h2 {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .sg-section h2 .sg-anchor {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+    margin-left: 8px;
+    letter-spacing: 0;
+  }
+  .sg-section > p { font-size: 13px; color: var(--text-secondary); margin: 12px 0 20px; }
+
+  .sg-subsection { margin-top: 28px; }
+  .sg-subsection h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 4px;
+  }
+  .sg-subsection > p {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 14px;
+  }
+
+  .sg-example {
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+  }
+  .sg-example.column { flex-direction: column; align-items: stretch; gap: 14px; }
+  .sg-example.dark-bg {
+    background: linear-gradient(160deg, #FED7AA 0%, #FECACA 60%, #FEF3C7 100%);
+    border: none;
+  }
+  .sg-example.tight { padding: 16px; }
+
+  .sg-token-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  .sg-token {
+    background: var(--bg-base);
+    border: 1px solid var(--border-subtle);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .sg-token .chip {
+    all: unset;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,0,0,0.06);
+    flex-shrink: 0;
+    cursor: default;
+  }
+  .sg-token-meta { min-width: 0; }
+  .sg-token-name { font-size: 12px; font-weight: 500; color: var(--text-primary); }
+  .sg-token-value { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+
+  .type-sample { padding: 10px 0; border-bottom: 1px solid var(--border-subtle); display: flex; align-items: baseline; gap: 14px; }
+  .type-sample:last-child { border-bottom: none; }
+  .type-sample .label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    width: 60px;
+    flex-shrink: 0;
+  }
+  .type-sample .text { color: var(--text-primary); }
+
+  .sg-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+  /* Mini sidebar nav demo */
+  .sg-sidebar-demo {
+    width: 220px;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: 12px;
+    padding: 16px 12px;
+  }
+
+  .sg-footer {
+    margin-top: 60px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border-subtle);
+    font-size: 12px;
+    color: var(--text-muted);
+  }
+  .sg-footer a { color: var(--text-on-warm); text-decoration: none; }
+  .sg-footer a:hover { text-decoration: underline; }
+
+  /* Force the floating bar to sit naturally in flow inside its example */
+  .sg-example .floating-bar { position: static; transform: none; }
+</style>
+</head>
+<body>
+
+<header class="sg-header">
+  <div class="sg-title">Voice Design System</div>
+  <div class="sg-subtitle">Sunrise theme · component reference for the speech-to-text desktop app</div>
+  <nav class="sg-nav">
+    <a href="#foundations">Foundations</a>
+    <a href="#buttons">Buttons</a>
+    <a href="#inputs">Inputs</a>
+    <a href="#chips">Chips & tags</a>
+    <a href="#cards">Cards</a>
+    <a href="#feed">Feed</a>
+    <a href="#table">Table</a>
+    <a href="#settings">Settings</a>
+    <a href="#sidebar">Sidebar</a>
+    <a href="#floating-bar">Floating bar</a>
+  </nav>
+</header>
+
+<main class="sg-main">
+
+  <!-- =========================================================== -->
+  <section class="sg-section" id="foundations">
+    <h2>Foundations <span class="sg-anchor">theme.css</span></h2>
+    <p>Design tokens — colors, typography, spacing, radii, and motion — that everything else is built from. All values live in <code class="mono">theme.css</code> as CSS custom properties.</p>
+
+    <div class="sg-subsection">
+      <h3>Surfaces</h3>
+      <p>Three warm tones, used in this order: base for the main canvas, surface for cards and sidebars, elevated for hover and raised states.</p>
+      <div class="sg-token-grid">
+        <div class="sg-token"><div class="chip" style="background:#FBF5EC"></div><div class="sg-token-meta"><div class="sg-token-name">bg-base</div><div class="sg-token-value">#FBF5EC</div></div></div>
+        <div class="sg-token"><div class="chip" style="background:#F4EAD3"></div><div class="sg-token-meta"><div class="sg-token-name">bg-surface</div><div class="sg-token-value">#F4EAD3</div></div></div>
+        <div class="sg-token"><div class="chip" style="background:#EBDDBF"></div><div class="sg-token-meta"><div class="sg-token-name">bg-elevated</div><div class="sg-token-value">#EBDDBF</div></div></div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Text</h3>
+      <p>Three brown stops give you a working hierarchy without resorting to grey.</p>
+      <div class="sg-token-grid">
+        <div class="sg-token"><div class="chip" style="background:#3D2817"></div><div class="sg-token-meta"><div class="sg-token-name">text-primary</div><div class="sg-token-value">#3D2817 espresso</div></div></div>
+        <div class="sg-token"><div class="chip" style="background:#6F5436"></div><div class="sg-token-meta"><div class="sg-token-name">text-secondary</div><div class="sg-token-value">#6F5436 coffee</div></div></div>
+        <div class="sg-token"><div class="chip" style="background:#A38B65"></div><div class="sg-token-meta"><div class="sg-token-name">text-muted</div><div class="sg-token-value">#A38B65 warm tan</div></div></div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Accent</h3>
+      <p>The tangerine → amber gradient. Use sparingly: brand mark, active nav, primary action, focused state.</p>
+      <div class="sg-token-grid">
+        <div class="sg-token"><div class="chip" style="background:#F97316"></div><div class="sg-token-meta"><div class="sg-token-name">accent-from</div><div class="sg-token-value">#F97316 tangerine</div></div></div>
+        <div class="sg-token"><div class="chip" style="background:#FBBF24"></div><div class="sg-token-meta"><div class="sg-token-name">accent-to</div><div class="sg-token-value">#FBBF24 amber</div></div></div>
+        <div class="sg-token"><div class="chip" style="background:linear-gradient(135deg,#F97316,#FBBF24)"></div><div class="sg-token-meta"><div class="sg-token-name">accent-gradient</div><div class="sg-token-value">135deg from→to</div></div></div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>State</h3>
+      <p>One color per state. The floating bar's border-glow uses these.</p>
+      <div class="sg-token-grid">
+        <div class="sg-token"><div class="chip" style="background:#DC2626"></div><div class="sg-token-meta"><div class="sg-token-name">state-listening</div><div class="sg-token-value">#DC2626</div></div></div>
+        <div class="sg-token"><div class="chip" style="background:#F97316"></div><div class="sg-token-meta"><div class="sg-token-name">state-processing</div><div class="sg-token-value">#F97316</div></div></div>
+        <div class="sg-token"><div class="chip" style="background:#65A30D"></div><div class="sg-token-meta"><div class="sg-token-name">state-success</div><div class="sg-token-value">#65A30D olive</div></div></div>
+        <div class="sg-token"><div class="chip" style="background:#B45309"></div><div class="sg-token-meta"><div class="sg-token-name">state-warning</div><div class="sg-token-value">#B45309</div></div></div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Typography</h3>
+      <p>Inter for UI, JetBrains Mono for code, hotkeys, and pronunciation. Two weights are enough: 500 (medium) for labels and emphasis, 600 (semi) for headings.</p>
+      <div class="sg-example column">
+        <div class="type-sample"><span class="label">3xl · 32</span><span class="text" style="font-size:32px;font-weight:600;letter-spacing:-0.02em">Voice — your hands, faster.</span></div>
+        <div class="type-sample"><span class="label">2xl · 26</span><span class="text" style="font-size:26px;font-weight:600;letter-spacing:-0.02em">12,840 words</span></div>
+        <div class="type-sample"><span class="label">xl · 22</span><span class="text" style="font-size:22px;font-weight:600;letter-spacing:-0.02em">Page title</span></div>
+        <div class="type-sample"><span class="label">lg · 18</span><span class="text" style="font-size:18px;font-weight:600">Section heading</span></div>
+        <div class="type-sample"><span class="label">md · 14</span><span class="text" style="font-size:14px;font-weight:500">Sidebar nav · prominent body</span></div>
+        <div class="type-sample"><span class="label">base · 13</span><span class="text" style="font-size:13px">Default body text. The standard line height is 1.55.</span></div>
+        <div class="type-sample"><span class="label">sm · 12</span><span class="text" style="font-size:12px;color:var(--text-secondary)">Secondary UI, captions, button labels.</span></div>
+        <div class="type-sample"><span class="label">xs · 11</span><span class="text" style="font-size:11px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em">Meta · uppercase labels</span></div>
+        <div class="type-sample"><span class="label">mono</span><span class="text" style="font-family:var(--font-mono);font-size:12px">JetBrains Mono · for code and hotkeys</span></div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Radii & spacing</h3>
+      <p>4px base unit for spacing. Three radii cover everything: 4 for tiny pills, 8 for default UI, 12 for cards. Pills use 999.</p>
+      <div class="sg-example">
+        <div style="width:80px;height:60px;background:var(--bg-elevated);border-radius:4px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">sm · 4</div>
+        <div style="width:80px;height:60px;background:var(--bg-elevated);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">md · 8</div>
+        <div style="width:80px;height:60px;background:var(--bg-elevated);border-radius:12px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">lg · 12</div>
+        <div style="width:80px;height:60px;background:var(--bg-elevated);border-radius:14px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">xl · 14</div>
+        <div style="width:120px;height:60px;background:var(--bg-elevated);border-radius:999px;display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:11px;color:var(--text-secondary)">pill · 999</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <section class="sg-section" id="buttons">
+    <h2>Buttons <span class="sg-anchor">.btn-primary · .btn-secondary · .icon-btn · .hotkey-btn</span></h2>
+    <p>Primary is used once per page for the main action. Secondary for everything else. Hotkey buttons live in Settings; icon buttons live in card headers.</p>
+    <div class="sg-example">
+      <button class="btn-primary">+ Add word</button>
+      <button class="btn-secondary">Export</button>
+      <button class="btn-secondary">Sign out</button>
+      <button class="icon-btn">⋯</button>
+      <button class="hotkey-btn">Right Alt</button>
+      <button class="hotkey-btn">Right Alt · 2×</button>
+      <button class="hotkey-btn">Esc</button>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <section class="sg-section" id="inputs">
+    <h2>Inputs <span class="sg-anchor">.search-input · .select · .toggle</span></h2>
+    <p>Three input types cover the whole app. Search lives in page headers; selects and toggles live in Settings rows.</p>
+
+    <div class="sg-subsection">
+      <h3>Search</h3>
+      <div class="sg-example">
+        <div class="search-wrap">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+          <input type="text" class="search-input" placeholder="Search transcriptions..." />
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Select</h3>
+      <div class="sg-example">
+        <select class="select">
+          <option>Deepgram Nova-3 (recommended)</option>
+          <option>OpenAI gpt-4o-transcribe</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Toggle</h3>
+      <p>The "on" state uses the accent gradient, so it visually echoes the brand mark.</p>
+      <div class="sg-example">
+        <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+        <label class="toggle"><input type="checkbox" /><span class="toggle-slider"></span></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <section class="sg-section" id="chips">
+    <h2>Chips & tags <span class="sg-anchor">.chip · .lang-tag · .cat-tag</span></h2>
+    <p>Filter chips group at the top of a list view. Language tags label code transcriptions in the feed. Category tags label Dictionary entries — three categories, each with its own color from the warm palette.</p>
+
+    <div class="sg-subsection">
+      <h3>Filter chips</h3>
+      <div class="sg-example">
+        <div class="filter-chips" style="margin: 0">
+          <button class="chip active">All <span class="chip-count">42</span></button>
+          <button class="chip">Today <span class="chip-count">8</span></button>
+          <button class="chip">This week <span class="chip-count">42</span></button>
+          <button class="chip">Code <span class="chip-count">14</span></button>
+          <button class="chip">Prose <span class="chip-count">28</span></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Language tag</h3>
+      <div class="sg-example">
+        <span class="lang-tag">typescript</span>
+        <span class="lang-tag">javascript</span>
+        <span class="lang-tag">python</span>
+        <span class="lang-tag">sql</span>
+        <span class="lang-tag">rust</span>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Category tag</h3>
+      <div class="sg-example">
+        <span class="cat-tag names">Names</span>
+        <span class="cat-tag technical">Technical</span>
+        <span class="cat-tag acronyms">Acronyms</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <section class="sg-section" id="cards">
+    <h2>Cards <span class="sg-anchor">.stat-card · .snippet-card · .profile-card · .usage-card</span></h2>
+    <p>Four card variants, each shaped to its content. All share the same warm surface and subtle border.</p>
+
+    <div class="sg-subsection">
+      <h3>Stat card · Dashboard</h3>
+      <div class="sg-example">
+        <div class="stat-card" style="width:260px">
+          <div class="stat-label">Words this week</div>
+          <div class="stat-value">12,840</div>
+          <div class="stat-delta">↑ 18% vs last week</div>
+        </div>
+        <div class="stat-card" style="width:260px">
+          <div class="stat-label">Avg dictation speed</div>
+          <div class="stat-value">142<span style="font-size:14px;color:var(--text-secondary);font-weight:400"> wpm</span></div>
+          <div class="stat-delta neutral">≈ 3× your typing speed</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Snippet card</h3>
+      <div class="sg-example">
+        <div class="snippet-card" style="width:320px">
+          <div class="snippet-header">
+            <div class="snippet-trigger">"snippet email opener"</div>
+            <button class="icon-btn">⋯</button>
+          </div>
+          <div class="snippet-preview">Hi [name],<br>Hope you're having a great week. Following up on our last conversation...</div>
+          <div class="snippet-meta">
+            <span>Used 14 times</span>
+            <span>· last used 2 min ago</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Profile card · Account page</h3>
+      <div class="sg-example">
+        <div class="profile-card" style="width:480px">
+          <div class="avatar">A</div>
+          <div class="profile-info">
+            <div class="profile-name">Antonio Milane</div>
+            <div class="profile-email">antonio.milane.personal@gmail.com</div>
+          </div>
+          <button class="btn-secondary">Sign out</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Usage card · compact stat</h3>
+      <div class="sg-example">
+        <div class="usage-card" style="width:200px">
+          <div class="usage-label">Minutes transcribed</div>
+          <div class="usage-value">421</div>
+          <div class="usage-meta">Deepgram · ~$1.81</div>
+        </div>
+        <div class="usage-card" style="width:200px">
+          <div class="usage-label">Code transcriptions</div>
+          <div class="usage-value">312</div>
+          <div class="usage-meta">Claude · ~$2.40</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <section class="sg-section" id="feed">
+    <h2>Feed <span class="sg-anchor">.feed · .feed-item · .feed-type</span></h2>
+    <p>The transcription feed appears on Dashboard and History. Code entries use a monospace font, an amber-tinted icon, and a language tag — they're visually distinct from prose at a glance.</p>
+    <div class="sg-example column">
+      <div class="feed">
+        <div class="feed-item">
+          <div class="feed-type code">&lt;/&gt;</div>
+          <div class="feed-content">
+            <div class="feed-text code">function reverseString(s: string): string {<br>&nbsp;&nbsp;return s.split('').reverse().join('');<br>}</div>
+            <div class="feed-meta">
+              <span class="lang-tag">typescript</span>
+              <span>· Inserted into VS Code</span>
+              <span>· 2 min ago</span>
+            </div>
+          </div>
+        </div>
+        <div class="feed-item">
+          <div class="feed-type">A</div>
+          <div class="feed-content">
+            <div class="feed-text">Hey team, quick update on the launch — we're tracking ahead of schedule on the API integration, but I want to flag a small concern about rate limits in production.</div>
+            <div class="feed-meta">
+              <span>Inserted into Slack</span>
+              <span>· 18 min ago</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <section class="sg-section" id="table">
+    <h2>Data table <span class="sg-anchor">.data-table</span></h2>
+    <p>Used on the Dictionary page. Header row is muted; body rows highlight on hover; the trailing column holds an actions affordance.</p>
+    <div class="sg-example column">
+      <div class="data-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Word</th>
+              <th>Pronunciation</th>
+              <th>Category</th>
+              <th>Last used</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="word">Antonio</td>
+              <td><span class="phonetic">an-TOH-nee-oh</span></td>
+              <td><span class="cat-tag names">Names</span></td>
+              <td class="muted">2 min ago</td>
+              <td class="row-actions">⋯</td>
+            </tr>
+            <tr>
+              <td class="word">Tauri</td>
+              <td><span class="phonetic">TOW-ree</span></td>
+              <td><span class="cat-tag technical">Technical</span></td>
+              <td class="muted">1 hr ago</td>
+              <td class="row-actions">⋯</td>
+            </tr>
+            <tr>
+              <td class="word">JSX</td>
+              <td><span class="phonetic">J-S-X</span></td>
+              <td><span class="cat-tag acronyms">Acronyms</span></td>
+              <td class="muted">yesterday</td>
+              <td class="row-actions">⋯</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <section class="sg-section" id="settings">
+    <h2>Settings <span class="sg-anchor">.settings-section · .setting-row</span></h2>
+    <p>Each section is a card; each setting is a row with label, description, and a control on the right. Controls are always one of: toggle, select, or hotkey button.</p>
+    <div class="sg-example column">
+      <div class="settings-section" style="margin: 0">
+        <h2 class="section-h">General</h2>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Launch at startup</div>
+            <div class="setting-desc">Open Voice automatically when Windows starts.</div>
+          </div>
+          <div class="setting-control">
+            <label class="toggle"><input type="checkbox" checked /><span class="toggle-slider"></span></label>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Theme</div>
+            <div class="setting-desc">Sunrise is the default warm theme.</div>
+          </div>
+          <div class="setting-control">
+            <select class="select">
+              <option>Sunrise</option>
+              <option>Dark</option>
+            </select>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <div class="setting-label">Push-to-talk</div>
+            <div class="setting-desc">Hold to record. Release to transcribe and insert.</div>
+          </div>
+          <div class="setting-control">
+            <button class="hotkey-btn">Right Alt</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <section class="sg-section" id="sidebar">
+    <h2>Sidebar nav <span class="sg-anchor">.nav · .nav-item</span></h2>
+    <p>The active item has a faint orange tint and a 2px gradient indicator on the left edge. Idle items are muted; hover lightens them.</p>
+    <div class="sg-example">
+      <div class="sg-sidebar-demo">
+        <div class="brand">
+          <div class="brand-mark">V</div>
+          <div class="brand-name">Voice</div>
+        </div>
+        <nav class="nav">
+          <div class="nav-item active">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12l9-9 9 9"/><path d="M5 10v10h14V10"/></svg>
+            Dashboard
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+            History
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 012-2h14v18H6a2 2 0 010-4h14"/></svg>
+            Dictionary
+          </div>
+          <div class="nav-item">
+            <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/></svg>
+            Snippets
+          </div>
+        </nav>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== -->
+  <section class="sg-section" id="floating-bar">
+    <h2>Floating bar <span class="sg-anchor">.floating-bar · 6 states</span></h2>
+    <p>The persistent indicator. Stays at the bottom of the screen above the taskbar even when the main app is closed. Six states, each with its own border glow.</p>
+
+    <div class="sg-subsection">
+      <h3>Idle</h3>
+      <p>Quiet by default. Mic icon in muted brown; status reminds the user of the push-to-talk key.</p>
+      <div class="sg-example dark-bg">
+        <div class="floating-bar">
+          <div class="bar-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg>
+          </div>
+          <div class="bar-status"><span class="muted">Hold Right Alt to dictate</span></div>
+          <div class="bar-hint">Right Alt</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Listening</h3>
+      <p>Red border glow, animated waveform, and a pulsing red dot on the mic.</p>
+      <div class="sg-example dark-bg">
+        <div class="floating-bar listening">
+          <div class="bar-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><rect x="9" y="3" width="6" height="12" rx="3"/></svg>
+            <span class="mic-pulse"></span>
+          </div>
+          <div class="bar-status">
+            <div class="waveform">
+              <div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div><div class="wbar"></div>
+            </div>
+          </div>
+          <div class="bar-hint">Release to send</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Processing</h3>
+      <p>Orange spinner; shimmering "Transcribing…" text. Orange glow.</p>
+      <div class="sg-example dark-bg">
+        <div class="floating-bar processing">
+          <div class="bar-icon"><div class="spinner"></div></div>
+          <div class="bar-status"><span class="shimmer">Transcribing…</span></div>
+          <div class="bar-hint">Right Alt</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Just inserted</h3>
+      <p>Olive checkmark. Fades back to idle after ~1.5 seconds.</p>
+      <div class="sg-example dark-bg">
+        <div class="floating-bar success">
+          <div class="bar-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l5 5L20 6"/></svg>
+          </div>
+          <div class="bar-status">Inserted into VS Code</div>
+          <div class="bar-hint">Ctrl+Z to undo</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Code mode</h3>
+      <p>Amber glow with code-bracket glyph. The transcript is routed through Claude before insertion.</p>
+      <div class="sg-example dark-bg">
+        <div class="floating-bar code">
+          <div class="bar-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><path d="M14 4l-4 16"/></svg>
+          </div>
+          <div class="bar-status">Code mode · listening</div>
+          <div class="bar-hint">Release to send</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sg-subsection">
+      <h3>Error</h3>
+      <p>Subtle — amber warning glyph, no extra glow. The bar invites a retry rather than alarming the user.</p>
+      <div class="sg-example dark-bg">
+        <div class="floating-bar">
+          <div class="bar-icon" style="color:#B45309">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.7L2 18a2 2 0 001.7 3h16.6a2 2 0 001.7-3L13.7 3.7a2 2 0 00-3.4 0z"/></svg>
+          </div>
+          <div class="bar-status"><span style="color:#B45309">Couldn't transcribe — click to retry</span></div>
+          <div class="bar-hint">Right Alt</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="sg-footer">
+    Voice design system · Sunrise theme · See <a href="mockup-warm.html">mockup-warm.html</a> for the assembled product and <a href="DESIGN_SYSTEM.md">DESIGN_SYSTEM.md</a> for principles and conventions.
+  </div>
+</main>
+
+</body>
+</html>
