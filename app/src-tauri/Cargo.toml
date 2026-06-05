@@ -1,7 +1,7 @@
 [package]
 name = "voice"
 version = "0.1.0"
-description = "Voice — speech-to-text desktop app"
+description = "Voice -- speech-to-text desktop app"
 authors = ["Antonio Milane"]
 edition = "2021"
 
@@ -14,15 +14,34 @@ tauri-build = { version = "2", features = [] }
 
 [dependencies]
 tauri = { version = "2", features = [] }
+tauri-plugin-global-shortcut = "2"
+tauri-plugin-clipboard-manager = "2"
+
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 
+# SQLite (bundled = ship our own libsqlite3, no system dep)
+rusqlite = { version = "0.32", features = ["bundled"] }
+
+# HTTP client (rustls so we don't pull in OpenSSL)
+reqwest = { version = "0.12", default-features = false, features = ["json", "multipart", "rustls-tls"] }
+
+# Async runtime
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync"] }
+
+# Misc
+thiserror = "1"
+anyhow = "1"
+
+[dev-dependencies]
+mockito = "1"
+tempfile = "3"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "test-util"] }
+
 [features]
-# Default features include the custom protocol for production builds.
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
 
-# Use a smaller binary in release builds.
 [profile.release]
 panic = "abort"
 codegen-units = 1

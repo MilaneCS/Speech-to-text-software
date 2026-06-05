@@ -6,6 +6,12 @@
   "permissions": [
     "core:default",
     "core:window:default",
-    "core:webview:default"
+    "core:webview:default",
+    "core:event:default",
+    "core:app:default",
+    "core:path:default",
+    "global-shortcut:default",
+    "clipboard-manager:default",
+    "clipboard-manager:allow-write-text"
   ]
 }

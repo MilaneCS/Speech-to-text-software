@@ -854,3 +854,45 @@ body {
   0%, 100% { opacity: 1; transform: scale(1); }
   50%      { opacity: 0.4; transform: scale(1.4); }
 }
+
+
+/* ============================================================
+   14. Floating bar -- code-mode toggle
+   ============================================================ */
+.code-toggle {
+  background: transparent;
+  border: 1px solid var(--border-default);
+  color: var(--text-muted);
+  width: 30px;
+  height: 26px;
+  border-radius: var(--radius-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: var(--font-weight-medium);
+  letter-spacing: -0.02em;
+  flex-shrink: 0;
+  transition: background var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+}
+.code-toggle:hover:not(:disabled) {
+  background: rgba(133, 88, 38, 0.06);
+  color: var(--text-primary);
+}
+.code-toggle.active {
+  background: var(--amber-tint-20);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: var(--text-on-warm);
+}
+.code-toggle:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* "Not connected" variant of the connection dot (Account page) */
+.key-dot.off {
+  background: var(--text-muted);
+  box-shadow: none;
+}

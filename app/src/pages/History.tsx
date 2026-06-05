@@ -1,7 +1,7 @@
-// History — every transcription, grouped by date bucket and filterable.
+// History -- every transcription, grouped by date bucket and filterable.
 
-import { useMemo, useState } from "react";
-import { transcriptions } from "../mockData";
+import { useEffect, useMemo, useState } from "react";
+import { getHistory, onNewTranscription, type Transcription } from "../lib/api";
 import { IconSearch } from "../icons";
 import FeedItem from "./components/FeedItem";
 
@@ -16,30 +16,61 @@ const FILTERS: { key: Filter; label: string }[] = [
 ];
 
 export default function History() {
+  const [items, setItems] = useState<Transcription[]>([]);
   const [filter, setFilter] = useState<Filter>("all");
+  const [search, setSearch] = useState("");
+
+  const refresh = async () => {
+    try {
+      setItems(await getHistory(200));
+    } catch (e) {
+      console.error("Failed to load history", e);
+    }
+  };
+
+  useEffect(() => {
+    refresh();
+    let unlisten: (() => void) | undefined;
+    onNewTranscription(() => refresh()).then((fn) => {
+      unlisten = fn;
+    });
+    return () => unlisten?.();
+  }, []);
+
+  const todayStart = useMemo(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  }, []);
+  const yesterdayStart = todayStart - 86_400_000;
+  const weekStart = todayStart - 7 * 86_400_000;
+
+  const counts = useMemo<Record<Filter, number>>(() => {
+    return {
+      all: items.length,
+      today: items.filter((t) => t.created_at >= todayStart).length,
+      "this-week": items.filter((t) => t.created_at >= weekStart).length,
+      code: items.filter((t) => t.kind === "code").length,
+      prose: items.filter((t) => t.kind === "prose").length,
+    };
+  }, [items, todayStart, weekStart]);
 
   const filtered = useMemo(() => {
-    return transcriptions.filter((t) => {
-      if (filter === "all") return true;
-      if (filter === "today") return t.bucket === "today";
-      if (filter === "this-week")
-        return t.bucket === "today" || t.bucket === "yesterday" || t.bucket === "this-week";
-      if (filter === "code") return t.kind === "code";
-      if (filter === "prose") return t.kind === "prose";
+    const q = search.trim().toLowerCase();
+    return items.filter((t) => {
+      if (filter === "today" && t.created_at < todayStart) return false;
+      if (filter === "this-week" && t.created_at < weekStart) return false;
+      if (filter === "code" && t.kind !== "code") return false;
+      if (filter === "prose" && t.kind !== "prose") return false;
+      if (q && !t.text.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [filter]);
+  }, [items, filter, search, todayStart, weekStart]);
 
-  const today = filtered.filter((t) => t.bucket === "today");
-  const yesterday = filtered.filter((t) => t.bucket === "yesterday");
-
-  const counts: Record<Filter, number> = {
-    all: transcriptions.length,
-    today: transcriptions.filter((t) => t.bucket === "today").length,
-    "this-week": transcriptions.length,
-    code: transcriptions.filter((t) => t.kind === "code").length,
-    prose: transcriptions.filter((t) => t.kind === "prose").length,
-  };
+  const today = filtered.filter((t) => t.created_at >= todayStart);
+  const yesterday = filtered.filter(
+    (t) => t.created_at >= yesterdayStart && t.created_at < todayStart,
+  );
+  const older = filtered.filter((t) => t.created_at < yesterdayStart);
 
   return (
     <section className="page">
@@ -47,7 +78,7 @@ export default function History() {
         <div>
           <h1 className="page-title">History</h1>
           <p className="page-subhead">
-            Everything you've dictated. Searchable, filterable, exportable.
+            Everything you've dictated. Searchable and filterable.
           </p>
         </div>
         <div className="page-actions">
@@ -57,9 +88,10 @@ export default function History() {
               type="text"
               className="search-input"
               placeholder="Search transcriptions..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
             />
           </div>
-          <button type="button" className="btn-secondary">Export</button>
         </div>
       </div>
 
@@ -76,28 +108,49 @@ export default function History() {
         ))}
       </div>
 
-      {today.length > 0 && (
-        <>
-          <div className="section-title">Today</div>
-          <div className="feed" style={{ marginBottom: 20 }}>
-            {today.map((t) => <FeedItem key={t.id} t={t} />)}
-          </div>
-        </>
-      )}
-
-      {yesterday.length > 0 && (
-        <>
-          <div className="section-title">Yesterday</div>
-          <div className="feed">
-            {yesterday.map((t) => <FeedItem key={t.id} t={t} />)}
-          </div>
-        </>
-      )}
-
-      {filtered.length === 0 && (
+      {items.length === 0 ? (
         <div className="empty-state">
-          No transcriptions match this filter.
+          No transcriptions yet — hold Ctrl+Shift+Space, say something, and release.
         </div>
+      ) : (
+        <>
+          {today.length > 0 && (
+            <>
+              <div className="section-title">Today</div>
+              <div className="feed" style={{ marginBottom: 20 }}>
+                {today.map((t) => (
+                  <FeedItem key={t.id} t={t} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {yesterday.length > 0 && (
+            <>
+              <div className="section-title">Yesterday</div>
+              <div className="feed" style={{ marginBottom: 20 }}>
+                {yesterday.map((t) => (
+                  <FeedItem key={t.id} t={t} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {older.length > 0 && (
+            <>
+              <div className="section-title">Earlier</div>
+              <div className="feed">
+                {older.map((t) => (
+                  <FeedItem key={t.id} t={t} />
+                ))}
+              </div>
+            </>
+          )}
+
+          {filtered.length === 0 && (
+            <div className="empty-state">No transcriptions match this filter.</div>
+          )}
+        </>
       )}
     </section>
   );
