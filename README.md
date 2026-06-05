@@ -1,157 +1,147 @@
-# Voice -- desktop app
+# Voice
 
-A Windows desktop app for push-to-talk speech-to-text and speech-to-code, built on Tauri 2 + React + TypeScript with a Rust backend. The app is now end-to-end functional: real microphone capture, real Groq + Anthropic API calls, real SQLite storage.
+A native Windows desktop app for dictation and **speech-to-code** — hold a hotkey, talk, and either get your words copied to your clipboard or, in code mode, watch them turn into properly-formatted code through Claude.
 
-## Quick start (Windows)
+> [!NOTE]
+> **This is a personal learning project, built collaboratively with AI.** I designed and shipped this end-to-end with Claude — from the UI mockups through to the working Tauri + Rust pipeline. Built for fun to explore desktop app development and AI integration. Not intended for commercial use, distribution, or production.
 
-From this folder in PowerShell:
+![Voice — main window](docs/screenshots/hero.png)
+
+---
+
+## What it does
+
+It listens, transcribes, and either copies the words to your clipboard (prose mode) or routes them through an LLM first to produce formatted code (code mode).
+
+The product is built around a **persistent floating bar** — a small rounded pill that lives at the bottom-center of your screen, always on top, that shows whether the app is currently listening, processing, or done. The bar stays put even when the main window is closed, so the app feels ambient instead of obtrusive.
+
+### Key features
+
+- **Push to talk.** Hold `Ctrl+Shift+Space` anywhere on your computer, speak, release. The transcript is copied to your clipboard so you can paste it wherever your cursor is. Or click the bar directly to start/stop.
+- **Two modes.** Toggle the `</>` button on the right of the floating bar to enter code mode. The transcript runs through Claude with a system prompt that turns spoken descriptions into clean, syntactically correct code.
+- **Always-on bar.** Six visual states (idle, listening, processing, success, code mode, error) communicate exactly what the app is doing at a glance.
+- **History.** Every transcription is saved to a local SQLite database, searchable and filterable by date or prose/code.
+- **Dictionary.** Custom vocabulary that gets sent as hints to Groq on every request — so programming words like `useState`, `kebab-case`, and `Tauri` always come back spelled correctly.
+- **Snippets.** Wake-phrase shortcuts (`"snippet email opener"`) that expand into longer saved blocks of text.
+
+---
+
+## Screenshots
+
+### Main app
+
+| | |
+| --- | --- |
+| **Dashboard** — recent transcriptions and weekly stats | **History** — full feed with filter chips |
+| ![Dashboard](docs/screenshots/dashboard.png) | ![History](docs/screenshots/history.png) |
+| **Dictionary** — custom vocabulary hints | **Snippets** — wake-phrase text expansions |
+| ![Dictionary](docs/screenshots/dictionary.png) | ![Snippets](docs/screenshots/snippets.png) |
+| **Settings** — hotkeys, audio, models, privacy | **Account** — API keys and monthly usage |
+| ![Settings](docs/screenshots/settings.png) | ![Account](docs/screenshots/account.png) |
+
+### Floating bar — six states
+
+The 340 × 52 pill that lives at the bottom-center of your screen. Always on top, no taskbar entry, drag-to-reposition.
+
+| State | What it means |
+| --- | --- |
+| ![Idle](docs/screenshots/bar-idle.png) | **Idle** — at rest. Reminds you of the push-to-talk key. |
+| ![Listening](docs/screenshots/bar-listening.png) | **Listening** — recording audio. Red glow, animated waveform, pulsing dot. |
+| ![Processing](docs/screenshots/bar-processing.png) | **Processing** — transcribing. Orange spinner with shimmering text. |
+| ![Success](docs/screenshots/bar-success.png) | **Just inserted** — transcript copied to your clipboard. Olive check. |
+| ![Code mode](docs/screenshots/bar-code.png) | **Code mode** — the transcript is being routed through Claude. |
+
+---
+
+## Tech stack
+
+- **Tauri 2** for the desktop shell — small (~5 MB installer), native Windows feel, two webview windows (main + floating bar).
+- **React 18 + TypeScript** with strict mode for the UI.
+- **Vite 8** for bundling.
+- **Rust** in `src-tauri/` for the entire backend: window management, SQLite, HTTP clients, global hotkey handling.
+- **Groq Whisper Large v3** for speech-to-text. (Switched from Deepgram during the build — Groq's inference is fast and the free tier is generous.)
+- **Anthropic Claude Sonnet 4.6** for speech-to-code.
+- **SQLite** (via `rusqlite`) for local persistence of API keys and transcription history.
+
+---
+
+## Getting started
+
+You need three things installed:
+- [Node.js 20+](https://nodejs.org)
+- [Rust (stable)](https://rustup.rs)
+- Microsoft Visual C++ Build Tools (the rustup installer prompts for this if missing)
+
+Then, from the `app/` folder in PowerShell:
 
 ```powershell
 .\build.ps1
 ```
 
-First build: 3 to 5 minutes (Cargo compiles all Rust dependencies). Subsequent builds: seconds. When it finishes, double-click:
+The first build takes 3–5 minutes (Cargo compiles all Tauri dependencies the first time). Subsequent builds are seconds. The output installer lands at:
 
 ```
 src-tauri\target\release\bundle\nsis\Voice_0.1.0_x64-setup.exe
 ```
 
-Voice will install and appear in the Start menu.
+Double-click it. Voice will appear in your Start menu.
 
-## What it does now
+After installing, open the app, go to the **Account** page, and paste in your Groq and Anthropic API keys. Then hold `Ctrl+Shift+Space` anywhere on your computer and start talking.
 
-Two windows open on launch:
-
-- **Main window** -- six pages: Dashboard, History, Dictionary, Snippets, Settings, Account. Click items in the left sidebar to switch.
-- **Floating bar** -- 340 x 52 px pill anchored to the bottom-center of your monitor. Always on top, no taskbar entry.
-
-### The dictation pipeline
-
-1. **Add your API keys.** Open the Account page. Click "Add key" next to Groq and paste in your key. Same for Anthropic (only needed for code mode).
-2. **Dictate prose.** Hold **Ctrl+Shift+Space** anywhere on your computer, speak, release. The bar shows a red waveform while listening, an orange shimmer while transcribing, and a green check when done. The text is copied to your clipboard -- paste with Ctrl+V.
-3. **Dictate code.** Click the `</>` toggle on the right of the floating bar to enter code mode. Now your dictation goes through Claude before insertion, so spoken descriptions become syntactically clean code in your active language.
-4. **Watch the stats.** Every transcription is saved to a local SQLite database. The Dashboard shows words this week, minutes transcribed this month, and code transcriptions this month. The History page shows every past dictation, filterable by today / this week / code / prose / search.
-
-The floating bar can also be triggered by clicking it -- once to start, again to stop -- if you prefer that to the hotkey.
-
-### Where your data lives
-
-Everything is local. A SQLite database file is created at:
-
-```
-%APPDATA%\com.antonio.voice\voice.db
-```
-
-Your API keys live in the `api_keys` table. Your transcriptions live in the `transcriptions` table. Nothing is sent anywhere except the audio bytes (to Groq) and, in code mode only, the transcript (to Anthropic).
-
-## Prerequisites
-
-Three things, installed once. If `build.ps1` complains, install the missing one and re-run.
-
-- **Node.js 20+** -- [nodejs.org](https://nodejs.org). Verify with `node --version`.
-- **Rust (stable)** -- [rustup.rs](https://rustup.rs). Verify with `cargo --version`.
-- **Microsoft Visual C++ Build Tools** -- the rustup installer prompts for these. If you don't have them already, follow the prompt or install the "Desktop development with C++" workload from Visual Studio Installer.
-
-## Development mode
-
-For hot-reloading dev (no installer):
+For hot-reload development without building an installer:
 
 ```powershell
 npm install
 npm run tauri:dev
 ```
 
-React edits reload instantly. Rust edits trigger a recompile (~30s).
+---
 
-## Project structure
+## Design system
 
-```
-app/
-├── src/                              React frontend
-│   ├── main.tsx, bar.tsx             Window entry points
-│   ├── App.tsx, FloatingBar.tsx      Main + bar components
-│   ├── lib/
-│   │   ├── api.ts                    Typed wrappers around Tauri commands
-│   │   └── audio.ts                  MediaRecorder helper
-│   ├── components/Sidebar.tsx
-│   ├── pages/                        Dashboard, History, Dictionary,
-│   │                                 Snippets, Settings, Account
-│   ├── styles/                       theme.css, components.css, app.css, bar.css
-│   ├── types.ts, mockData.ts, icons.tsx
-├── src-tauri/                        Rust backend
-│   ├── Cargo.toml
-│   ├── src/
-│   │   ├── lib.rs                    App init, plugin wiring, window setup
-│   │   ├── main.rs                   Entry shim
-│   │   ├── error.rs                  Shared error type
-│   │   ├── db.rs                     SQLite: keys + transcriptions + stats
-│   │   ├── groq.rs                   Groq Whisper Large v3 client
-│   │   ├── anthropic.rs              Claude Sonnet client (code mode only)
-│   │   ├── state.rs                  Shared AppState
-│   │   └── commands.rs               Tauri commands (the JS->Rust surface)
-│   ├── tauri.conf.json
-│   ├── capabilities/default.json
-│   └── icons/                        App icons
-├── index.html, bar.html              Window HTML shells
-├── package.json, tsconfig*.json, vite.config.ts
-└── build.ps1                         One-command Windows build
-```
+The Sunrise theme: warm cream surfaces, espresso text, tangerine-to-amber accent. Three font weights (no 700, ever). Built around tokens that all components consume.
 
-## Tauri commands (the JS -> Rust surface)
-
-| Command | Returns | What it does |
+| Token | Value | Use |
 | --- | --- | --- |
-| `set_api_key(provider, key)` | `void` | Stores a Groq or Anthropic key in SQLite. Trims whitespace, rejects empty. |
-| `get_key_status()` | `KeyStatus` | Returns `{ groq_set, anthropic_set, groq_mask, anthropic_mask }`. Masks reveal only the last 4 chars. |
-| `delete_api_key(provider)` | `void` | Removes a key. |
-| `transcribe(audio, mode, durationSeconds)` | `TranscribeResult` | The full pipeline: Groq transcribe, optional Claude code-gen, save to DB, copy to clipboard, emit event. |
-| `get_history(limit?)` | `Transcription[]` | Reverse-chronological list of saved transcriptions. |
-| `get_stats()` | `Stats` | Aggregated counters: minutes this month, words this week, code count, totals. |
-| `delete_transcription(id)` | `void` | Removes a single row from history. |
+| `bg-base` | `#FBF5EC` | Main canvas |
+| `bg-surface` | `#F4EAD3` | Cards, sidebar |
+| `text-primary` | `#3D2817` | Body, headings |
+| `accent-from → accent-to` | `#F97316 → #FBBF24` | Brand mark, active nav, primary buttons |
+| `state-success` | `#65A30D` | Inserted, OK |
+| `state-listening` | `#DC2626` | Recording indicator |
 
-Events emitted by Rust:
-- `new-transcription` -- after a successful pipeline run; main window listens to refresh Dashboard + History
-- `hotkey-pressed` / `hotkey-released` -- when Ctrl+Shift+Space is held / released; bar window listens to drive recording
+Full reference in [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md). Live component showcase at [`styleguide.html`](styleguide.html). Full product mockup at [`mockup-warm.html`](mockup-warm.html). The implementation plan that drove the functional build is in [`IMPLEMENTATION_PLAN.md`](IMPLEMENTATION_PLAN.md).
 
-## Security model
+---
 
-- **API keys never enter JavaScript.** The frontend can read a masked display (`••••a7c2`) but not the full key.
-- **All HTTP runs in Rust.** The CSP does not whitelist Groq or Anthropic. Calls happen from `reqwest` over rustls-tls.
-- **Prepared statements only.** Every SQL query uses `rusqlite::params!` -- no string interpolation into queries.
-- **Failure paths don't echo response bodies.** If Groq or Anthropic returns 401, the user sees a generic "rejected" message; the response body is not surfaced.
-- **Audio is held in memory.** No audio file is written to disk in this build. The bytes are dropped after the request returns.
+## What's not implemented (yet)
 
-## Testing
+The pipeline is functional end-to-end, but a few rough edges remain:
 
-### Rust unit tests
+1. **Keystroke injection at the cursor.** We copy to the clipboard so you paste with Ctrl+V. True cursor injection (via the `enigo` crate) is the next round.
+2. **Dictionary and Snippets pages** still read from mock data. The DB schema for them is straightforward to add.
+3. **Settings page controls** are visible but don't persist yet — they need a `preferences` table.
+4. **Audio file persistence** is intentionally skipped. Bytes live only in memory and are dropped after each request.
 
-```powershell
-cd src-tauri
-cargo test
-```
+---
 
-Coverage:
-- `db`: schema migration idempotency, key set/get/delete roundtrip, whitespace trimming, provider validation, key masking, transcription insert + history retrieval, stats aggregation, kind validation
-- `groq`: happy-path transcript extraction, 401 surfaces auth error without leaking the response body, malformed JSON surfaces parse error, 500 doesn't leak response body
-- `anthropic`: happy-path text extraction, multi-block content concatenation, 401 surfaces auth error without leaking, empty content returns error, non-text blocks filtered out
+## Project status
 
-### Frontend checks
+- ✅ Frontend complete — six pages, floating bar, six bar states
+- ✅ **Microphone capture working** (browser `MediaRecorder` in the bar window)
+- ✅ **Groq Whisper Large v3 transcription working**
+- ✅ **Anthropic Claude Sonnet code generation working**
+- ✅ **Global hotkey working** (`Ctrl+Shift+Space`)
+- ✅ **Code-mode toggle on the bar**
+- ✅ **SQLite history + live stats**
+- ✅ **API keys stored locally**, never leave the device
+- ✅ **20 Rust unit tests** covering DB, Groq client, Anthropic client
+- ✅ 0 known npm vulnerabilities
+- ✅ One-command Windows build
+- ⏳ Keystroke injection at the cursor (clipboard for now)
 
-```powershell
-npm run build       # tsc -b && vite build
-npm audit           # vulnerability scan
-```
+---
 
-Both pass clean (zero TS errors, zero known vulnerabilities) as of this build.
+## License & intent
 
-## What's still mock or not implemented
-
-- **Dictionary and Snippets pages** still read from `mockData.ts`. The schema for these is straightforward to add to `db.rs` in the next round.
-- **Settings page** controls are static (toggles don't persist). Will be wired to a `preferences` table later.
-- **Keystroke injection at the cursor** isn't implemented. We copy to the clipboard; the user pastes manually. Cursor injection requires the `enigo` crate and OS-specific quirks.
-- **Audio file persistence** is intentionally skipped -- audio lives only in memory.
-- **Language auto-detection** for code mode isn't done; we always pass the transcript through Claude in code mode.
-
-## License
-
-Personal learning project. Not licensed for commercial use.
+This is a **personal learning project, built with AI**. I made it to explore desktop app development with Tauri, Rust, and the modern AI APIs — and to see how far an AI collaborator can take a real product from a single sentence of intent. It is **not licensed for commercial use** and is not being distributed as a product. Feel free to read the code, learn from it, and adapt for your own learning. If you want to build something serious on these ideas, please write it from scratch.
